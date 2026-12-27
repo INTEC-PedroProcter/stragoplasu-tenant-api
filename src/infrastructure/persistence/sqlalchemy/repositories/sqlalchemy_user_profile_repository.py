@@ -14,8 +14,11 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         return [self._model_to_entity(model) for model in models]
 
     def get_by_id(self, id: int) -> UserProfile:
-        model = self.session.query(UserProfileModel).get(id)
-        return self._model_to_entity(model)
+        model = self.session.get(UserProfileModel, id)
+        if model:
+            return self._model_to_entity(model)
+        else:
+            raise ValueError(f"UserProfile with id {id} not found.")
 
     def get_by_pid(self, pid: UUID) -> UserProfile:
         model = self.session.query(UserProfileModel).filter_by(pid=pid).first()

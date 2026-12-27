@@ -2,7 +2,14 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 from domain.entities.user_profile import UserProfile
 from domain.repositories import UserProfileRepository
-from infrastructure.persistence.sqlalchemy.models import UserProfileModel
+from infrastructure.persistence.sqlalchemy.models import (
+    UserProfileModel,
+    RoleModel,
+    PermissionModel,
+    InstitutionModel,
+    UserRoleModel,
+    UserPermissionModel,
+)
 
 
 class SQLAlchemyUserProfileRepository(UserProfileRepository):
@@ -56,6 +63,82 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             self.session.delete(model)
         else:
             raise ValueError(f"UserProfile with id {user_profile_id} not found.")
+
+    def assign_role(
+        self, user_id: int, role_id: int, institution_id: int | None = None
+    ) -> None:
+        user_profile = self.session.get(UserProfileModel, user_id)
+        role = self.session.get(RoleModel, role_id)
+
+        if user_profile is None:
+            raise ValueError(f"UserProfile with id {user_id} not found.")
+        elif role is None:
+            raise ValueError(f"Role with id {role_id} not found.")
+        elif institution_id is not None:
+            institution = self.session.get(InstitutionModel, institution_id)
+
+            if institution is None:
+                raise ValueError(f"Institution with id {institution_id} not found.")
+
+        user_role = UserRoleModel(
+            user_id=user_id, role_id=role_id, institution_id=institution_id
+        )
+
+        self.session.add(user_role)
+
+    def remove_role(
+        self, user_id: int, role_id: int, institution_id: int | None = None
+    ) -> None:
+        query = self.session.query(UserRoleModel).filter_by(
+            user_id=user_id, role_id=role_id, institution_id=institution_id
+        )
+
+        user_role = query.first()
+
+        if user_role is None:
+            raise ValueError(
+                f"User ({user_id}) does not have Role ({role_id}) (for institution - {institution_id})."
+            )
+
+        self.session.delete(user_role)
+
+    def assign_permission(
+        self, user_id: int, permission_id: int, institution_id: int | None = None
+    ) -> None:
+        user_profile = self.session.get(UserProfileModel, user_id)
+        permission = self.session.get(PermissionModel, permission_id)
+
+        if user_profile is None:
+            raise ValueError(f"UserProfile with id {user_id} not found.")
+        elif permission is None:
+            raise ValueError(f"Permission with id {permission_id} not found.")
+        elif institution_id is not None:
+            institution = self.session.get(InstitutionModel, institution_id)
+
+            if institution is None:
+                raise ValueError(f"Institution with id {institution_id} not found.")
+
+        user_role = UserPermissionModel(
+            user_id=user_id, permission_id=permission_id, institution_id=institution_id
+        )
+
+        self.session.add(user_role)
+
+    def remove_permission(
+        self, user_id: int, permission_id: int, institution_id: int | None = None
+    ) -> None:
+        query = self.session.query(UserPermissionModel).filter_by(
+            user_id=user_id, permission_id=permission_id, institution_id=institution_id
+        )
+
+        user_role = query.first()
+
+        if user_role is None:
+            raise ValueError(
+                f"User ({user_id}) does not have Permission ({permission_id}) (for institution - {institution_id})."
+            )
+
+        self.session.delete(user_role)
 
     def _model_to_entity(self, model: UserProfileModel):
         return UserProfile(

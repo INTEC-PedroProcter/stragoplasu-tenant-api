@@ -32,3 +32,27 @@ class UserProfileRepository(ABC):
     @abstractmethod
     def delete(self, user_profile_id: int) -> None:
         pass
+
+    @abstractmethod
+    def assign_role(
+        self, user_id: int, role_id: int, institution_id: int | None = None
+    ) -> None:
+        pass
+
+    @abstractmethod
+    def remove_role(
+        self, user_id: int, role_id: int, institution_id: int | None = None
+    ) -> None:
+        pass
+
+    @abstractmethod
+    def assign_permission(
+        self, user_id: int, permission_id: int, institution_id: int | None = None
+    ) -> None:
+        pass
+
+    @abstractmethod
+    def remove_permission(
+        self, user_id: int, permission_id: int, institution_id: int | None = None
+    ) -> None:
+        pass

@@ -10,7 +10,7 @@ class UserProfile:
     pid: UUID = field(default_factory=uuid4)
     keycloak_user_id: UUID = field(default_factory=uuid4)
     is_enabled: bool = True
-    created_by: Optional[UUID] = None
+    created_by: Optional[int] = None
     created_at: datetime = field(default_factory=get_utc_now)
-    updated_by: Optional[UUID] = None
+    updated_by: Optional[int] = None
     updated_at: Optional[datetime] = None

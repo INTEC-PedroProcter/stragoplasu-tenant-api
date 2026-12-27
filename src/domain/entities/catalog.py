@@ -10,10 +10,10 @@ class Catalog:
     catalog_type_id: int
     name: str
     description: str
-    institution_id: UUID
-    created_by: UUID
+    institution_id: int
+    created_by: int
     pid: UUID = field(default_factory=uuid4)
     is_enabled: bool = True
     created_at: datetime = field(default_factory=get_utc_now)
-    updated_by: Optional[UUID] = None
+    updated_by: Optional[int] = None
     updated_at: Optional[datetime] = None

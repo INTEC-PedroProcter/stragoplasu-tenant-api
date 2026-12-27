@@ -10,8 +10,8 @@ class Institution:
     rnc: str
     name: str
     status_id: int
-    created_by: UUID
+    created_by: int
     pid: UUID = field(default_factory=uuid4)
     created_at: datetime = field(default_factory=get_utc_now)
-    updated_by: Optional[UUID] = None
+    updated_by: Optional[int] = None
     updated_at: Optional[datetime] = None

@@ -60,7 +60,7 @@ class SQLAlchemyPermissionRepository(PermissionRepository):
         if institution_id is not None:
             stmt = stmt.where(UserPermissionModel.institution_id == institution_id)
 
-        models = self.session.scalars(stmt).all()
+        models = self.session.scalars(stmt).unique().all()
         return [self._model_to_entity(model) for model in models]
 
     def _model_to_entity(self, model):

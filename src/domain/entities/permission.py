@@ -4,4 +4,4 @@ from dataclasses import dataclass
 class Permission:
     id: int
     name: str
-    description: str
+    description: str | None

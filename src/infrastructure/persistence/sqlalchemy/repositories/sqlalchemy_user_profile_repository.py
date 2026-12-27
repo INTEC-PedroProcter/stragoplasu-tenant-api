@@ -1,4 +1,5 @@
 from uuid import UUID
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from domain.entities.user_profile import UserProfile
 from domain.repositories import UserProfileRepository
@@ -28,7 +29,9 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             raise ValueError(f"UserProfile with id {id} not found.")
 
     def get_by_pid(self, pid: UUID) -> UserProfile:
-        model = self.session.query(UserProfileModel).filter_by(pid=pid).first()
+        stmt = select(UserProfileModel).where(UserProfileModel.pid == pid)
+        model = self.session.scalar(stmt)
+
         if model:
             return self._model_to_entity(model)
         else:

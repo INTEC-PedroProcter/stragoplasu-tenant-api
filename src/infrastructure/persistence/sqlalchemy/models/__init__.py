@@ -1,0 +1,6 @@
+from infrastructure.persistence.sqlalchemy.models.user_profile_model import UserProfileModel
+from infrastructure.persistence.sqlalchemy.models.role_model import RoleModel
+from infrastructure.persistence.sqlalchemy.models.permission_model import PermissionModel
+from infrastructure.persistence.sqlalchemy.models.user_role_model import UserRoleModel
+from infrastructure.persistence.sqlalchemy.models.user_permission_model import UserPermissionModel
+from infrastructure.persistence.sqlalchemy.models.role_permission_model import RolePermissionModel

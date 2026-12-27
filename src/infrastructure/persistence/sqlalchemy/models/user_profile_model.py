@@ -21,11 +21,11 @@ class UserProfileModel(Base):
     keycloak_user_id: Mapped[uuid] = mapped_column(UUID, nullable=False)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=get_utc_now)
-    created_by: Mapped[uuid | None] = mapped_column(UUID, nullable=True)
+    created_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     updated_at: Mapped[datetime | None] = mapped_column(
         DateTime, default=get_utc_now, onupdate=get_utc_now
     )
-    updated_by: Mapped[uuid | None] = mapped_column(UUID, nullable=True)
+    updated_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     role_assigments: Mapped[List[UserRoleModel]] = relationship()
     permission_assignments: Mapped[List[UserPermissionModel]] = relationship(
         back_populates="user"

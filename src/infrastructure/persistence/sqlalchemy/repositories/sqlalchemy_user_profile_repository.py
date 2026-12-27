@@ -57,7 +57,7 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         else:
             raise ValueError(f"UserProfile with id {user_profile_id} not found.")
 
-    def _model_to_entity(self, model):
+    def _model_to_entity(self, model: UserProfileModel):
         return UserProfile(
             id=model.id,
             pid=model.pid,
@@ -69,7 +69,7 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             updated_by=model.updated_by,
         )
 
-    def _entity_to_model(self, entity):
+    def _entity_to_model(self, entity: UserProfile):
         return UserProfileModel(
             id=entity.id,
             pid=entity.pid,

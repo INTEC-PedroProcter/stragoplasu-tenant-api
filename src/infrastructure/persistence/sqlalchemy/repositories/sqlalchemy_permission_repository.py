@@ -63,5 +63,5 @@ class SQLAlchemyPermissionRepository(PermissionRepository):
         models = self.session.scalars(stmt).unique().all()
         return [self._model_to_entity(model) for model in models]
 
-    def _model_to_entity(self, model):
+    def _model_to_entity(self, model: PermissionModel):
         return Permission(id=model.id, name=model.name, description=model.description)

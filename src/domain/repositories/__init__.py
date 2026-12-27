@@ -1,0 +1,3 @@
+from domain.repositories.user_profile_repository import UserProfileRepository
+from domain.repositories.role_repository import RoleRepository
+from domain.repositories.permission_repository import PermissionRepository

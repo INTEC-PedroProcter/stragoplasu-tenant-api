@@ -1,0 +1,34 @@
+from abc import ABC, abstractmethod
+from typing import List, Any
+from uuid import UUID
+from domain.entities.user_profile import UserProfile
+
+
+class UserProfileRepository(ABC):
+    @abstractmethod
+    def list(self) -> List[UserProfile]:
+        pass
+
+    @abstractmethod
+    def get_by_id(self, id: int) -> UserProfile:
+        pass
+
+    @abstractmethod
+    def get_by_pid(self, pid: UUID) -> UserProfile:
+        pass
+
+    @abstractmethod
+    def create(self, user_profile: UserProfile) -> UserProfile:
+        pass
+
+    @abstractmethod
+    def update(self, user_profile: UserProfile) -> UserProfile:
+        pass
+
+    @abstractmethod
+    def disable(self, user_profile_id: int) -> None:
+        pass
+
+    @abstractmethod
+    def delete(self, user_profile_id: int) -> None:
+        pass

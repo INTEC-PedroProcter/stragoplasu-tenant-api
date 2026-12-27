@@ -6,6 +6,7 @@ from infrastructure.persistence.sqlalchemy.models import (
     PermissionModel,
     RolePermissionModel,
     UserPermissionModel,
+    UserRoleModel,
 )
 
 
@@ -62,6 +63,32 @@ class SQLAlchemyPermissionRepository(PermissionRepository):
 
         models = self.session.scalars(stmt).unique().all()
         return [self._model_to_entity(model) for model in models]
+
+    def list_effective_by_user(
+        self, user_id: int, institution_id: int
+    ) -> list[Permission]:
+        direct_permissions = self.list_by_user(user_id, institution_id)
+
+        stmt = (
+            select(PermissionModel)
+            .join(
+                RolePermissionModel,
+                PermissionModel.id == RolePermissionModel.permission_id,
+            )
+            .join(UserRoleModel, RolePermissionModel.role_id == UserRoleModel.role_id)
+            .where(
+                UserRoleModel.user_id == user_id,
+                UserRoleModel.institution_id == institution_id,
+            )
+        )
+
+        models = self.session.scalars(stmt).unique().all()
+        permissions_per_role = [self._model_to_entity(model) for model in models]
+
+        all_permissions = direct_permissions + permissions_per_role
+        unique_permissions = {p.id: p for p in all_permissions}
+
+        return list(unique_permissions.values())
 
     def _model_to_entity(self, model: PermissionModel):
         return Permission(id=model.id, name=model.name, description=model.description)

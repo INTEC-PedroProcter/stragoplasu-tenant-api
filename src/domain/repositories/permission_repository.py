@@ -21,3 +21,9 @@ class PermissionRepository(ABC):
         self, user_id: int, institution_id: int | None = None
     ) -> list[Permission]:
         pass
+
+    @abstractmethod
+    def list_effective_by_user(
+        self, user_id: int, institution_id: int
+    ) -> list[Permission]:
+        pass

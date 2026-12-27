@@ -8,7 +8,9 @@ from domain.helpers.get_utc_datetime import get_utc_now
 from infrastructure.databases.sqlalchemy import Base
 
 if TYPE_CHECKING:
+    from .user_role_model import UserRoleModel
     from .user_permission_model import UserPermissionModel
+    from .user_organization_model import UserOrganizationModel
 
 
 class UserProfileModel(Base):
@@ -24,6 +26,10 @@ class UserProfileModel(Base):
         DateTime, default=get_utc_now, onupdate=get_utc_now
     )
     updated_by: Mapped[uuid | None] = mapped_column(UUID, nullable=True)
+    role_assigments: Mapped[List[UserRoleModel]] = relationship()
     permission_assignments: Mapped[List[UserPermissionModel]] = relationship(
+        back_populates="user"
+    )
+    organizations: Mapped[List[UserOrganizationModel]] = relationship(
         back_populates="user"
     )

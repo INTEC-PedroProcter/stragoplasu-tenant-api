@@ -4,3 +4,8 @@ from infrastructure.persistence.sqlalchemy.models.permission_model import Permis
 from infrastructure.persistence.sqlalchemy.models.user_role_model import UserRoleModel
 from infrastructure.persistence.sqlalchemy.models.user_permission_model import UserPermissionModel
 from infrastructure.persistence.sqlalchemy.models.role_permission_model import RolePermissionModel
+from infrastructure.persistence.sqlalchemy.models.institution_model import InstitutionModel
+from infrastructure.persistence.sqlalchemy.models.organization_model import OrganizationModel
+from infrastructure.persistence.sqlalchemy.models.institution_status_model import InstitutionStatusModel
+from infrastructure.persistence.sqlalchemy.models.user_organization_model import UserOrganizationModel
+from infrastructure.persistence.sqlalchemy.models.organization_type_model import OrganizationTypeModel

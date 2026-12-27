@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Optional
+from typing import Optional, List
 from domain.entities import Role
 
 
@@ -9,7 +9,17 @@ class RoleRepository(ABC):
         pass
 
     @abstractmethod
-    def list(self) -> list[Role]:
+    def list(self) -> List[Role]:
+        pass
+
+    @abstractmethod
+    def list_by_user(
+        self, user_id: int, institution_id: int | None = None
+    ) -> List[Role]:
+        pass
+
+    @abstractmethod
+    def list_by_institution(self, institution_id: int) -> List[Role]:
         pass
 
     @abstractmethod

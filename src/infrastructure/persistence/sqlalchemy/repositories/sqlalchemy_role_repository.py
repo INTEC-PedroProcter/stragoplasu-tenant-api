@@ -1,11 +1,13 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 from domain.entities import Role
 from domain.repositories import RoleRepository
 from infrastructure.persistence.sqlalchemy.models import (
     RoleModel,
     PermissionModel,
     RolePermissionModel,
+    UserRoleModel,
 )
-from sqlalchemy.orm import Session
 
 
 class SQLAlchemyRoleRepository(RoleRepository):
@@ -29,6 +31,37 @@ class SQLAlchemyRoleRepository(RoleRepository):
 
     def list(self) -> list[Role]:
         models = self.session.query(RoleModel).all()
+        return [self._model_to_entity(model) for model in models]
+
+    def list_by_user(
+        self, user_id: int, institution_id: int | None = None
+    ) -> list[Role]:
+        stmt = (
+            select(RoleModel)
+            .join(
+                UserRoleModel,
+                RoleModel.id == UserRoleModel.role_id,
+            )
+            .where(UserRoleModel.user_id == user_id)
+        )
+
+        if institution_id is not None:
+            stmt = stmt.where(UserRoleModel.institution_id == institution_id)
+
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models]
+
+    def list_by_institution(self, institution_id: int) -> list[Role]:
+        stmt = (
+            select(RoleModel)
+            .join(
+                UserRoleModel,
+                RoleModel.id == UserRoleModel.role_id,
+            )
+            .where(UserRoleModel.institution_id == institution_id)
+        )
+
+        models = self.session.scalars(stmt).all()
         return [self._model_to_entity(model) for model in models]
 
     def create(self, role: Role) -> Role:

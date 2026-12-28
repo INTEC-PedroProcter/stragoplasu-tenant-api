@@ -9,7 +9,6 @@ from infrastructure.databases.sqlalchemy import Base
 
 if TYPE_CHECKING:
     from .institution_model import InstitutionModel
-    from .user_profile_model import UserProfileModel
     from .user_organization_model import UserOrganizationModel
 
 
@@ -22,7 +21,7 @@ class OrganizationModel(Base):
     institution_id: Mapped[int] = mapped_column(
         ForeignKey("Institution.id"), nullable=False
     )
-    parent_organization_id: Mapped[int] = mapped_column(
+    parent_organization_id: Mapped[int | None] = mapped_column(
         ForeignKey("Organization.id"), nullable=True
     )
 
@@ -34,8 +33,8 @@ class OrganizationModel(Base):
 
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=get_utc_now)
-    created_by: Mapped[int | None] = mapped_column(
-        ForeignKey("UserProfile.id"), nullable=True
+    created_by: Mapped[int] = mapped_column(
+        ForeignKey("UserProfile.id"), nullable=False
     )
     updated_at: Mapped[datetime | None] = mapped_column(
         DateTime, default=get_utc_now, onupdate=get_utc_now

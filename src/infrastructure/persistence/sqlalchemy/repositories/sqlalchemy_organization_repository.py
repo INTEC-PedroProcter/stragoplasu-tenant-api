@@ -2,6 +2,12 @@ from typing import List
 from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from application.exceptions import (
+    OrganizationNotFound,
+    UserProfileNotFound,
+    OrganizationTypeNotFound,
+    UserOrganizationNotFound,
+)
 from domain.entities import Organization, OrganizationType
 from domain.repositories import OrganizationRepository
 from infrastructure.persistence.sqlalchemy.models import (
@@ -27,7 +33,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         if model is not None:
             return self._model_to_entity(model)
         else:
-            raise ValueError()
+            raise OrganizationNotFound(f"Organization ({id}) not found.")
 
     def get_by_pid(self, pid: UUID) -> Organization:
         stmt = select(OrganizationModel).where(OrganizationModel.pid == pid)
@@ -36,7 +42,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         if model is not None:
             return self._model_to_entity(model)
         else:
-            raise ValueError()
+            raise OrganizationNotFound(f"Organization ({pid}) not found.")
 
     def get_type_by_name(self, name: str) -> OrganizationType:
         stmt = select(OrganizationTypeModel).where(OrganizationTypeModel.name == name)
@@ -45,7 +51,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         if model is not None:
             return OrganizationType(model.id, model.name, model.description)
         else:
-            raise ValueError()
+            raise OrganizationTypeNotFound(f"Organization Type ({name}) not found.")
 
     def create(
         self,
@@ -80,7 +86,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
             model.updated_by = organization.updated_by
             return self._model_to_entity(model)
         else:
-            raise ValueError()
+            raise OrganizationNotFound(f"Organization ({id}) not found.")
 
     def disable(self, organization_id: int) -> None:
         model = self.session.get(OrganizationModel, organization_id)
@@ -88,7 +94,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         if model is not None:
             model.is_enabled = False
         else:
-            raise ValueError()
+            raise OrganizationNotFound(f"Organization ({id}) not found.")
 
     def delete(self, organization_id: int) -> None:
         model = self.session.get(OrganizationModel, organization_id)
@@ -96,16 +102,16 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         if model is not None:
             self.session.delete(model)
         else:
-            raise ValueError()
+            raise OrganizationNotFound(f"Organization ({id}) not found.")
 
     def add_user_to_organization(self, user_id: int, organization_id: int) -> None:
         user = self.session.get(UserProfileModel, user_id)
         organization = self.session.get(OrganizationModel, organization_id)
 
         if user is None:
-            raise ValueError()
+            raise UserProfileNotFound(f"User Profile ({id}) not found.")
         elif organization is None:
-            raise ValueError()
+            raise OrganizationNotFound(f"Organization ({id}) not found.")
 
         user_organization = UserOrganizationModel(
             user_id=user_id, organization_id=organization_id
@@ -120,7 +126,9 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         user_organization = self.session.scalar(stmt)
 
         if user_organization is None:
-            raise ValueError()
+            raise UserOrganizationNotFound(
+                f"User ({user_id}) is not linked to Organization ({organization_id})."
+            )
 
         self.session.delete(user_organization)
 

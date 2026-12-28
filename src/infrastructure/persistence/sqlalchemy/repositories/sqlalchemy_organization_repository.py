@@ -2,12 +2,13 @@ from typing import List
 from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from domain.entities import Organization
+from domain.entities import Organization, OrganizationType
 from domain.repositories import OrganizationRepository
 from infrastructure.persistence.sqlalchemy.models import (
     OrganizationModel,
     UserProfileModel,
     UserOrganizationModel,
+    OrganizationTypeModel,
 )
 
 
@@ -31,10 +32,18 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
     def get_by_pid(self, pid: UUID) -> Organization:
         stmt = select(OrganizationModel).where(OrganizationModel.pid == pid)
         model = self.session.scalar(stmt)
-        model = self.session.get(OrganizationModel, id)
 
         if model is not None:
             return self._model_to_entity(model)
+        else:
+            raise ValueError()
+
+    def get_type_by_name(self, name: str) -> OrganizationType:
+        stmt = select(OrganizationTypeModel).where(OrganizationTypeModel.name == name)
+        model = self.session.scalar(stmt)
+
+        if model is not None:
+            return OrganizationType(model.id, model.name, model.description)
         else:
             raise ValueError()
 
@@ -63,7 +72,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         model = self.session.get(OrganizationModel, organization.id)
 
         if model is not None:
-            model.type_id=organization.type_id
+            model.type_id = organization.type_id
             model.institution_id = organization.institution_id
             model.parent_organization_id = organization.parent_organization_id
             model.name = organization.name

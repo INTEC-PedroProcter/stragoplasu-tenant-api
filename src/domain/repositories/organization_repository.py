@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 from uuid import UUID
-from domain.entities import Organization
+from domain.entities import Organization, OrganizationType
 
 
 class OrganizationRepository(ABC):
@@ -15,6 +15,11 @@ class OrganizationRepository(ABC):
 
     @abstractmethod
     def get_by_pid(self, pid: UUID) -> Organization:
+        pass
+
+    @abstractmethod
+    def get_type_by_name(self, name: str) -> OrganizationType:
+        """Return the OrganizationType by name."""
         pass
 
     @abstractmethod

@@ -6,7 +6,7 @@ from domain.helpers.get_utc_datetime import get_utc_now
 
 @dataclass
 class UserProfile:
-    id: int
+    id: int | None = None
     pid: UUID = field(default_factory=uuid4)
     keycloak_user_id: UUID = field(default_factory=uuid4)
     is_enabled: bool = True

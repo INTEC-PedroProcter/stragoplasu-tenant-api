@@ -7,6 +7,7 @@ from domain.entities.user_permission import UserPermission
 from domain.entities.institution import Institution
 from domain.entities.institution_status import InstitutionStatus
 from domain.entities.organization import Organization
+from domain.entities.organization_type import OrganizationType
 from domain.entities.user_organization import UserOrganization
 from domain.entities.catalog import Catalog
 from domain.entities.catalog_item import CatalogItem

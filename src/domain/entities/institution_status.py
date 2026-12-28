@@ -4,4 +4,4 @@ from dataclasses import dataclass
 class InstitutionStatus:
     id: int
     name: str
-    description: str
+    description: str | None

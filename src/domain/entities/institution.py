@@ -6,11 +6,11 @@ from domain.helpers.get_utc_datetime import get_utc_now
 
 @dataclass
 class Institution:
-    id: int
     rnc: str
     name: str
     status_id: int
     created_by: int
+    id: int | None = None
     pid: UUID = field(default_factory=uuid4)
     created_at: datetime = field(default_factory=get_utc_now)
     updated_by: Optional[int] = None

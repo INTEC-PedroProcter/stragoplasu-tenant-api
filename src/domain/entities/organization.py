@@ -4,12 +4,14 @@ from datetime import datetime
 from typing import Optional
 from domain.helpers.get_utc_datetime import get_utc_now
 
+
 @dataclass
 class Organization:
-    id: int
+    type_id: int
     institution_id: int
     name: str
     created_by: int
+    id: Optional[int] = None
     pid: UUID = field(default_factory=uuid4)
     parent_organization_id: Optional[int] = None
     is_enabled: bool = True

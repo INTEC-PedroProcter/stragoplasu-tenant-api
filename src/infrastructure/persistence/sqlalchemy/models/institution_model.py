@@ -24,8 +24,8 @@ class InstitutionModel(Base):
         ForeignKey("InstitutionStatus.id"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=get_utc_now)
-    created_by: Mapped[int | None] = mapped_column(
-        ForeignKey("UserProfile.id"), nullable=True
+    created_by: Mapped[int] = mapped_column(
+        ForeignKey("UserProfile.id"), nullable=False
     )
     updated_at: Mapped[datetime | None] = mapped_column(
         DateTime, default=get_utc_now, onupdate=get_utc_now

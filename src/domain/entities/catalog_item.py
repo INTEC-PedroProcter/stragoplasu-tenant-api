@@ -6,7 +6,7 @@ from domain.helpers.get_utc_datetime import get_utc_now
 
 @dataclass
 class CatalogItem:
-    id: int
+    id: Optional[int]
     catalog_id: int
     catalog_type_id: int
 

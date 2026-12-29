@@ -8,5 +8,5 @@ class CatalogItemSemanticValue:
     catalog_type_id: int
     code: str
     name: str
-    description: Optional[str]
+    description: Optional[str] = None
     pid: UUID = field(default_factory=uuid4)

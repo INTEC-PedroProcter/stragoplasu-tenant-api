@@ -81,6 +81,7 @@ class SQLAlchemyInstitutionRepository(InstitutionRepository):
             model.name = institution.name
             model.status = institution.status_id
             model.updated_by = institution.updated_by
+            self.session.flush()
             return self._model_to_entity(model)
         else:
             raise InstitutionNotFound()

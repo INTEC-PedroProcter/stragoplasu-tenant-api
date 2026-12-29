@@ -7,6 +7,8 @@ from infrastructure.databases.sqlalchemy import Base
 
 
 class FileModel(Base):
+    __tablename__ = "File"
+
     name: Mapped[str] = mapped_column(String, nullable=False)
     size: Mapped[int] = mapped_column(Integer, nullable=False)
     extension: Mapped[str] = mapped_column(String, nullable=False)

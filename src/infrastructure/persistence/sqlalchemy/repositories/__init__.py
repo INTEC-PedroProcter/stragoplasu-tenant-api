@@ -3,3 +3,5 @@ from .sqlalchemy_role_repository import SQLAlchemyRoleRepository
 from .sqlalchemy_permission_repository import SQLAlchemyPermissionRepository
 from .sqlalchemy_institution_repository import SQLAlchemyInstitutionRepository
 from .sqlalchemy_file_repository import SQLAlchemyFileRepository
+from .sqlalchemy_catalog_repository import SQLAlchemyCatalogRepository
+from .sqlalchemy_catalog_item_repository import SQLAlchemyCatalogItemRepository

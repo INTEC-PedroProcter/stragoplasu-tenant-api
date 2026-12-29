@@ -1,1 +1,2 @@
 from application.interfaces.unit_of_work import UnitOfWork
+from application.interfaces.identity_provider import IdentityProvider

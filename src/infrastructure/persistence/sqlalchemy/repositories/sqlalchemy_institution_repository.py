@@ -4,10 +4,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from domain.repositories import InstitutionRepository
 from domain.entities import Institution, InstitutionStatus
-from application.exceptions import InstitutionNotFound, InstitutionStatusNotFound
+from application.exceptions import (
+    InstitutionNotFound,
+    InstitutionStatusNotFound,
+    UserProfileNotFound,
+)
 from infrastructure.persistence.sqlalchemy.models import (
     InstitutionModel,
     InstitutionStatusModel,
+    UserProfileModel,
 )
 
 
@@ -52,6 +57,15 @@ class SQLAlchemyInstitutionRepository(InstitutionRepository):
         entity = Institution(
             rnc=rnc, name=name, status_id=status_id, created_by=created_by
         )
+
+        status = self.session.get(InstitutionStatusModel, status_id)
+        if status is None:
+            raise InstitutionStatusNotFound()
+
+        creator = self.session.get(UserProfileModel, created_by)
+        if creator is None:
+            raise UserProfileNotFound()
+
         model = self._entity_to_model(entity)
         self.session.add(model)
         self.session.flush()

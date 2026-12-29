@@ -4,9 +4,7 @@ from application.interfaces.file_like import FileLike
 
 class StorageProvider(ABC):
     @abstractmethod
-    def save_file(
-        self, file: FileLike, path: str
-    ) -> str:
+    def save_file(self, file: FileLike, path: str) -> str:
         pass
 
     @abstractmethod

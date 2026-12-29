@@ -24,10 +24,7 @@ class FilesystemStorageProvider(StorageProvider):
     def save_file(self, file: FileLike, path: str) -> str:
         full_path = self._resolve_path(path)
 
-        full_path.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        full_path.parent.mkdir(parents=True, exist_ok=True)
 
         with full_path.open("wb") as output:
             copyfileobj(file, output)

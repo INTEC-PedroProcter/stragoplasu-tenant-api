@@ -5,6 +5,7 @@ from domain.repositories.permission_repository import PermissionRepository
 from domain.repositories.role_repository import RoleRepository
 from domain.repositories.catalog_repository import CatalogRepository
 from domain.repositories.catalog_item_repository import CatalogItemRepository
+from domain.repositories.catalog_item_semantic_value import CatalogItemSemanticValueRepository
 
 class UnitOfWork(ABC):
     user_profiles: UserProfileRepository
@@ -12,6 +13,7 @@ class UnitOfWork(ABC):
     permissions: PermissionRepository
     catalogs: CatalogRepository
     catalog_items: CatalogItemRepository
+    catalog_item_semantic_values: CatalogItemSemanticValueRepository
 
     @abstractmethod
     def __enter__(self) -> "UnitOfWork":

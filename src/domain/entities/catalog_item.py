@@ -11,7 +11,7 @@ class CatalogItem:
     catalog_type_id: int
 
     name: str
-    description: str
+    description: Optional[str]
     
     created_by: int
     pid: UUID = field(default_factory=uuid4)

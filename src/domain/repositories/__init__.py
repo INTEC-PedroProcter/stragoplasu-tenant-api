@@ -5,3 +5,4 @@ from domain.repositories.organization_repository import OrganizationRepository
 from domain.repositories.institution_repository import InstitutionRepository
 from domain.repositories.file_repository import FileRepository
 from domain.repositories.catalog_repository import CatalogRepository
+from domain.repositories.catalog_item_repository import CatalogItemRepository

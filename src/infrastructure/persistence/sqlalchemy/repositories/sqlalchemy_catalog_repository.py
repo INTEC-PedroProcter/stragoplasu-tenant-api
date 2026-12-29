@@ -10,7 +10,7 @@ from application.exceptions import (
 	InstitutionNotFound,
 	UserProfileNotFound,
 )
-from domain.entities import Catalog
+from domain.entities import Catalog, CatalogType
 from domain.repositories import CatalogRepository
 from infrastructure.persistence.sqlalchemy.models import (
 	CatalogModel,
@@ -23,6 +23,18 @@ from infrastructure.persistence.sqlalchemy.models import (
 class SQLAlchemyCatalogRepository(CatalogRepository):
 	def __init__(self, session: Session) -> None:
 		self.session = session
+
+	def list_types(self) -> List[CatalogType]:
+		stmt = select(CatalogTypeModel)
+		models = self.session.scalars(stmt)
+		return [
+			CatalogType(
+				id=model.id,
+				name=model.name,
+				description=model.description,
+			)
+			for model in models
+		]
 
 	def list(self) -> List[Catalog]:
 		stmt = select(CatalogModel)

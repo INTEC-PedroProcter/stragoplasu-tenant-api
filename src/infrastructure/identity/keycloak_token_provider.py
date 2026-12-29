@@ -21,7 +21,7 @@ class KeycloakTokenProvider(TokenProvider):
         self.client_secret = client_secret
 
         self._access_token: str | None = None
-        self._expires_at: float = 0
+        self._expires_at: float = 300
 
     def get_access_token(self) -> str:
         # Return cached token if still valid

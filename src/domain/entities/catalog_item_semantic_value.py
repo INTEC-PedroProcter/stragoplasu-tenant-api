@@ -9,5 +9,4 @@ class CatalogItemSemanticValue:
     code: str
     name: str
     description: str
-    is_enabled: bool = True
     pid: UUID = field(default_factory=uuid4)

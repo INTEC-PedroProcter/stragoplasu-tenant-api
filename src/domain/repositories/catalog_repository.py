@@ -1,10 +1,14 @@
 from abc import ABC, abstractmethod
 from typing import List
 from uuid import UUID
-from domain.entities import Catalog
+from domain.entities import Catalog, CatalogType
 
 
 class CatalogRepository(ABC):
+	@abstractmethod
+	def list_types(self) -> List[CatalogType]:
+		pass
+
 	@abstractmethod
 	def list(self) -> List[Catalog]:
 		pass

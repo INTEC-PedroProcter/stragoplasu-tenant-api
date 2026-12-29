@@ -53,7 +53,7 @@ class SQLAlchemyFileRepository(FileRepository):
         institution_id: int | None,
     ) -> FileMetadata:
         institution = self.session.get(InstitutionModel, institution_id)
-        if institution is None:
+        if institution_id is not None and institution is None:
             raise InstitutionNotFound(f"Institution ({institution_id}) not found.")
 
         creator = self.session.get(UserProfileModel, created_by)

@@ -1,0 +1,2 @@
+class FileMetadataNotFound(BaseException):
+    pass

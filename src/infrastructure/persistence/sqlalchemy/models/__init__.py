@@ -9,3 +9,4 @@ from infrastructure.persistence.sqlalchemy.models.organization_model import Orga
 from infrastructure.persistence.sqlalchemy.models.institution_status_model import InstitutionStatusModel
 from infrastructure.persistence.sqlalchemy.models.user_organization_model import UserOrganizationModel
 from infrastructure.persistence.sqlalchemy.models.organization_type_model import OrganizationTypeModel
+from infrastructure.persistence.sqlalchemy.models.file_model import FileModel

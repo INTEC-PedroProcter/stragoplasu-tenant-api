@@ -10,3 +10,7 @@ from infrastructure.persistence.sqlalchemy.models.institution_status_model impor
 from infrastructure.persistence.sqlalchemy.models.user_organization_model import UserOrganizationModel
 from infrastructure.persistence.sqlalchemy.models.organization_type_model import OrganizationTypeModel
 from infrastructure.persistence.sqlalchemy.models.file_model import FileModel
+from infrastructure.persistence.sqlalchemy.models.catalog_model import CatalogModel
+from infrastructure.persistence.sqlalchemy.models.catalog_item_model import CatalogItemModel
+from infrastructure.persistence.sqlalchemy.models.catalog_type_model import CatalogTypeModel
+from infrastructure.persistence.sqlalchemy.models.catalog_item_semantic_value_model import CatalogItemSemanticValueModel

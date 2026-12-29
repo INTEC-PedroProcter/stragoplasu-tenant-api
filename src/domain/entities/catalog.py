@@ -6,11 +6,11 @@ from domain.helpers.get_utc_datetime import get_utc_now
 
 @dataclass
 class Catalog:
-    id: int
+    id: Optional[int]
     catalog_type_id: int
     name: str
-    description: str
-    institution_id: int
+    description: Optional[str]
+    institution_id: Optional[int]
     created_by: int
     pid: UUID = field(default_factory=uuid4)
     is_enabled: bool = True

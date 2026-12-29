@@ -4,7 +4,8 @@ from application.interfaces.unit_of_work import UnitOfWork
 from infrastructure.persistence.sqlalchemy.repositories import (
     SQLAlchemyUserProfileRepository,
     SQLAlchemyRoleRepository,
-    SQLAlchemyPermissionRepository
+    SQLAlchemyPermissionRepository,
+    SQLAlchemyInstitutionRepository
 )
 
 
@@ -18,6 +19,7 @@ class SQLAlchemyUnitOfWork(UnitOfWork):
         self.user_profiles = SQLAlchemyUserProfileRepository(self.session)
         self.roles = SQLAlchemyRoleRepository(self.session)
         self.permissions = SQLAlchemyPermissionRepository(self.session)
+        self.institutions = SQLAlchemyInstitutionRepository(self.session)
         
         return self
 

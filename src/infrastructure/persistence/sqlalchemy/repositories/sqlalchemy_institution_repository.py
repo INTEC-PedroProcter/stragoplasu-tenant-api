@@ -69,6 +69,7 @@ class SQLAlchemyInstitutionRepository(InstitutionRepository):
         model = self._entity_to_model(entity)
         self.session.add(model)
         self.session.flush()
+        entity = self._model_to_entity(model)
 
         return entity
 

@@ -1,2 +1,4 @@
 from application.interfaces.unit_of_work import UnitOfWork
 from application.interfaces.identity_provider import IdentityProvider
+from application.interfaces.storage_provider import StorageProvider
+from application.interfaces.file_like import FileLike

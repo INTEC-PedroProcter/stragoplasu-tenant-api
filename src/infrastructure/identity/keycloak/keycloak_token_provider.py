@@ -1,5 +1,5 @@
 import time, httpx
-from .token_provider import TokenProvider
+from infrastructure.identity.token_provider import TokenProvider
 
 
 class KeycloakTokenProvider(TokenProvider):

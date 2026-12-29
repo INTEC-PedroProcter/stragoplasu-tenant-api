@@ -9,6 +9,7 @@ from infrastructure.persistence.sqlalchemy.repositories import (
     SQLAlchemyFileRepository,
     SQLAlchemyCatalogRepository,
     SQLAlchemyCatalogItemRepository,
+    SQLAlchemyCatalogItemSemanticValueRepository,
 )
 
 
@@ -26,6 +27,9 @@ class SQLAlchemyUnitOfWork(UnitOfWork):
         self.files = SQLAlchemyFileRepository(self.session)
         self.catalogs = SQLAlchemyCatalogRepository(self.session)
         self.catalog_items = SQLAlchemyCatalogItemRepository(self.session)
+        self.catalog_item_semantic_values = (
+            SQLAlchemyCatalogItemSemanticValueRepository(self.session)
+        )
         
         return self
 

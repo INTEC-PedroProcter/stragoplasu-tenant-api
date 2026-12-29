@@ -5,7 +5,8 @@ from infrastructure.persistence.sqlalchemy.repositories import (
     SQLAlchemyUserProfileRepository,
     SQLAlchemyRoleRepository,
     SQLAlchemyPermissionRepository,
-    SQLAlchemyInstitutionRepository
+    SQLAlchemyInstitutionRepository,
+    SQLAlchemyFileRepository
 )
 
 
@@ -20,6 +21,7 @@ class SQLAlchemyUnitOfWork(UnitOfWork):
         self.roles = SQLAlchemyRoleRepository(self.session)
         self.permissions = SQLAlchemyPermissionRepository(self.session)
         self.institutions = SQLAlchemyInstitutionRepository(self.session)
+        self.files = SQLAlchemyFileRepository(self.session)
         
         return self
 

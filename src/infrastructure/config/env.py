@@ -37,3 +37,5 @@ JWT_AUDIENCE = cast(
 
 BASE_DIR = str(Path(__file__).resolve().parent.parent.parent)
 STORAGE_ROOT = "media"
+
+CORS_ORIGINS = cast(list[str], config("CORS_ORIGINS", cast=Csv()))

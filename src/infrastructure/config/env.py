@@ -14,9 +14,9 @@ KEYCLOAK_TOKEN_URL = f"{KEYCLOAK_URL.rstrip("/")}/realms/{KEYCLOAK_REALM}/protoc
 
 JWT_ISSUER = f"{KEYCLOAK_URL.rstrip("/")}/realms/{KEYCLOAK_REALM}"
 JWT_CERTS_URL = f"{JWT_ISSUER}/protocol/openid-connect/certs"
-JWT_CACHE_KEYS = True
-JWT_CACHE_LIFESPAN = 600
-JWT_ALGORITMS = ["RS256"]
+JWT_CACHE_KEYS = config("JWT_CACHE_KEYS", default=True)
+JWT_CACHE_LIFESPAN = config("JWT_CACHE_LIFESPAN", cast=int, default=600)
+JWT_ALGORITMS = config("JWT_ALGORITMS", cast=lambda v: [s.strip() for s in v.split(',')], default=["RS256"])
 
 BASE_DIR = str(Path(__file__).resolve().parent.parent.parent)
 STORAGE_ROOT = "media"

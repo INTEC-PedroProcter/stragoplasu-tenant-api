@@ -18,6 +18,10 @@ class UserProfileRepository(ABC):
         pass
 
     @abstractmethod
+    def get_by_keycloak_id(self, kid: UUID) -> UserProfile:
+        pass
+
+    @abstractmethod
     def create(self, user_id: UUID, created_by: int | None) -> UserProfile:
         pass
 

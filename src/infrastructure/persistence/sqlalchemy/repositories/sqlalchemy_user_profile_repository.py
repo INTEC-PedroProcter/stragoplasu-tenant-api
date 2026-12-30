@@ -37,6 +37,15 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         else:
             raise ValueError(f"UserProfile with pid {pid} not found.")
 
+    def get_by_keycloak_id(self, kid: UUID) -> UserProfile:
+        stmt = select(UserProfileModel).where(UserProfileModel.keycloak_user_id == kid)
+        model = self.session.scalar(stmt)
+
+        if model:
+            return self._model_to_entity(model)
+        else:
+            raise ValueError(f"UserProfile with keycloak_id {kid} not found.")
+
     def create(self, user_id: UUID, created_by: int | None) -> UserProfile:
         user_profile = UserProfile(keycloak_user_id=user_id, created_by=created_by)
         model = self._entity_to_model(user_profile)

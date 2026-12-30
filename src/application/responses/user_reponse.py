@@ -6,3 +6,4 @@ from dataclasses import dataclass
 class UserResponse:
     pid: UUID
     username: str
+    is_enable: bool

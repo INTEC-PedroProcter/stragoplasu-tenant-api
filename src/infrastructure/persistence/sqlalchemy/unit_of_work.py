@@ -6,6 +6,7 @@ from infrastructure.persistence.sqlalchemy.repositories import (
     SQLAlchemyRoleRepository,
     SQLAlchemyPermissionRepository,
     SQLAlchemyInstitutionRepository,
+    SQLAlchemyOrganizationRepository,
     SQLAlchemyFileRepository,
     SQLAlchemyCatalogRepository,
     SQLAlchemyCatalogItemRepository,
@@ -24,6 +25,7 @@ class SQLAlchemyUnitOfWork(UnitOfWork):
         self.roles = SQLAlchemyRoleRepository(self.session)
         self.permissions = SQLAlchemyPermissionRepository(self.session)
         self.institutions = SQLAlchemyInstitutionRepository(self.session)
+        self.organizations = SQLAlchemyOrganizationRepository(self.session)
         self.files = SQLAlchemyFileRepository(self.session)
         self.catalogs = SQLAlchemyCatalogRepository(self.session)
         self.catalog_items = SQLAlchemyCatalogItemRepository(self.session)

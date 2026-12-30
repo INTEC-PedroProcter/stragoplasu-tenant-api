@@ -49,4 +49,6 @@ class GetUserByKeycloakIDUseCase:
         with self.uow_factory() as uow:
             entity = uow.user_profiles.get_by_keycloak_id(kid)
 
-            return UserResponse(entity.pid, entity.keycloak_user_id.hex)
+            return UserResponse(
+                entity.pid, entity.keycloak_user_id.hex, entity.is_enabled
+            )

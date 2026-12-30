@@ -17,6 +17,7 @@ JWT_CERTS_URL = f"{JWT_ISSUER}/protocol/openid-connect/certs"
 JWT_CACHE_KEYS = config("JWT_CACHE_KEYS", default=True)
 JWT_CACHE_LIFESPAN = config("JWT_CACHE_LIFESPAN", cast=int, default=600)
 JWT_ALGORITMS = config("JWT_ALGORITMS", cast=lambda v: [s.strip() for s in v.split(',')], default=["RS256"])
+JWT_AUDIENCE = config("JWT_AUDIENCE", cast=lambda v: [s.strip() for s in v.split(',')], default=["account"])
 
 BASE_DIR = str(Path(__file__).resolve().parent.parent.parent)
 STORAGE_ROOT = "media"

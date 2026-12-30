@@ -1,4 +1,4 @@
-from decouple import config
+from decouple import config, Csv
 from pathlib import Path
 from typing import cast
 
@@ -22,16 +22,16 @@ JWT_ALGORITMS = cast(
     list[str],
     config(
         "JWT_ALGORITMS",
-        cast=lambda v: [s.strip() for s in v.split(",")],
-        default=["RS256"],
+        cast=Csv(),
+        default="RS256",
     ),
 )
 JWT_AUDIENCE = cast(
     list[str],
     config(
         "JWT_AUDIENCE",
-        cast=lambda v: [s.strip() for s in v.split(",")],
-        default=["account"],
+        cast=Csv(),
+        default="account",
     ),
 )
 

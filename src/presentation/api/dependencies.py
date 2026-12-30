@@ -4,6 +4,7 @@ from typing import Annotated, Callable
 from jwt import InvalidTokenError
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from application.responses.user_reponse import UserResponse
 from application.use_cases import GetUserByKeycloakIDUseCase
 from infrastructure.databases.sqlalchemy import SessionLocal
 from infrastructure.identity.token_provider import TokenProvider
@@ -69,3 +70,11 @@ def get_current_user(
         raise credentials_exception
 
     return user
+
+
+def get_current_active_user(
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
+):
+    if not current_user.is_enable:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return current_user

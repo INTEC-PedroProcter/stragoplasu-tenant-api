@@ -16,7 +16,7 @@ KEYCLOAK_TOKEN_URL = (
 
 JWT_ISSUER = f"{KEYCLOAK_URL.rstrip("/")}/realms/{KEYCLOAK_REALM}"
 JWT_CERTS_URL = f"{JWT_ISSUER}/protocol/openid-connect/certs"
-JWT_CACHE_KEYS = config("JWT_CACHE_KEYS", default=True)
+JWT_CACHE_KEYS = config("JWT_CACHE_KEYS", cast=bool, default=True)
 JWT_CACHE_LIFESPAN = config("JWT_CACHE_LIFESPAN", cast=int, default=600)
 JWT_ALGORITMS = cast(
     list[str],

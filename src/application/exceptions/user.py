@@ -1,2 +1,2 @@
-class UserProfileNotFound(BaseException):
+class UserProfileNotFound(Exception):
     pass

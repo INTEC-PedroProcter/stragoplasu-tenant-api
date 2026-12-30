@@ -14,7 +14,7 @@ def decode_jwt_token(token: str) -> dict:
         token,
         signing_key.key,
         algorithms=env.JWT_ALGORITMS,
-        audience=env.KEYCLOAK_CLIENT_ID,
+        audience=env.JWT_AUDIENCE,
         issuer=env.JWT_ISSUER,
     )
 

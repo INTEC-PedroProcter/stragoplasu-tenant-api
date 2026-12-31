@@ -5,7 +5,7 @@ from jwt import InvalidTokenError
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from domain.services import AuthorizationService
-from application.responses.user_reponse import UserResponse
+from application.responses.users import UserResponse
 from application.use_cases import GetUserByKeycloakIDUseCase
 from infrastructure.databases.sqlalchemy import SessionLocal
 from infrastructure.persistence.sqlalchemy import SQLAlchemyUnitOfWork

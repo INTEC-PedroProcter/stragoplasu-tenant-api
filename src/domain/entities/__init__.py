@@ -14,3 +14,4 @@ from domain.entities.catalog_item import CatalogItem
 from domain.entities.catalog_item_semantic_value import CatalogItemSemanticValue
 from domain.entities.catalog_type import CatalogType
 from domain.entities.file import FileMetadata
+from domain.entities.user_grants import UserGrant, ScopedPermission

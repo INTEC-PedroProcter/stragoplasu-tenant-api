@@ -16,7 +16,7 @@ class CreateUserUseCase:
         self.uow_factory = uow_factory
         self.identity_provider = identity_provider
 
-    def execute(self, user: CreateUserCommand, created_by: Optional[UUID]) -> str:
+    def execute(self, user: CreateUserCommand, created_by: UUID) -> str:
         with self.uow_factory() as uow:
             creator_id = (
                 uow.user_profiles.get_by_pid(created_by).id if created_by else None

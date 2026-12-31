@@ -16,6 +16,8 @@ from application.exceptions import (
     OrganizationTypeNotFound,
     UserOrganizationNotFound,
     UserProfileNotFound,
+    RoleNotFound,
+    PermissionNotFound
 )
 from domain.exceptions import PermissionDeniedError
 
@@ -77,6 +79,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         OrganizationTypeNotFound,
         UserOrganizationNotFound,
         UserProfileNotFound,
+        RoleNotFound,
+        PermissionNotFound
     )
     for exception_type in not_found_exceptions:
         app.add_exception_handler(exception_type, not_found_exception_handler)

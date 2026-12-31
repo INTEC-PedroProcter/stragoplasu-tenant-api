@@ -12,6 +12,7 @@ from application.use_cases import (
     AssignRoleToUserUseCase,
     CreateUserUseCase,
     CreateUserInOrganizationUseCase,
+    DisableUserUseCase,
     ListUsersUseCase,
     RemoveRoleFromUserUseCase,
     ViewUserUseCase,
@@ -38,6 +39,7 @@ class FakeUserProfileRepository:
         self.profiles_by_pid = profiles_by_pid
         self.assigned_roles: list[tuple[int, int, int | None]] = []
         self.removed_roles: list[tuple[int, int, int | None]] = []
+        self.disabled_user_ids: list[int] = []
         self.created_keycloak_id: UUID | None = None
 
     def get_id(self, pid: UUID) -> int:
@@ -62,6 +64,9 @@ class FakeUserProfileRepository:
 
     def get_by_pid(self, pid: UUID) -> UserProfile:
         return self.profiles_by_pid[pid]
+
+    def disable(self, user_id: int) -> None:
+        self.disabled_user_ids.append(user_id)
 
     def list_paginated(self, offset: int, limit: int) -> tuple[list[UserProfile], int]:
         profiles = sorted(self.profiles_by_pid.values(), key=lambda profile: profile.id or 0)
@@ -197,6 +202,20 @@ class UserUseCaseTests(unittest.TestCase):
         self.assertEqual(response.total, 5)
         self.assertEqual(response.offset, 1)
         self.assertEqual(response.limit, 2)
+
+    def test_disable_user_requires_delete_permission_and_disables_profile(self) -> None:
+        target_pid = uuid4()
+        self.profiles[target_pid] = UserProfile(id=30, pid=target_pid)
+        repository = FakeUserProfileRepository(
+            UserGrant(self.actor, (ScopedPermission("user:delete", None),)),
+            self.profiles,
+        )
+
+        DisableUserUseCase(
+            lambda: FakeUnitOfWork(repository), AuthorizationService()
+        ).execute(target_pid, self.actor_pid)
+
+        self.assertEqual(repository.disabled_user_ids, [30])
 
 
 if __name__ == "__main__":

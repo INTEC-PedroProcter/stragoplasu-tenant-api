@@ -17,6 +17,12 @@ from infrastructure.persistence.sqlalchemy.models import (
     UserRoleModel,
     UserPermissionModel,
 )
+from application.exceptions import (
+    UserProfileNotFound,
+    InstitutionNotFound,
+    RoleNotFound,
+    PermissionNotFound,
+)
 
 
 class SQLAlchemyUserProfileRepository(UserProfileRepository):
@@ -28,11 +34,8 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         return [self._model_to_entity(model) for model in models]
 
     def get_by_id(self, id: int) -> UserProfile:
-        model = self.session.get(UserProfileModel, id)
-        if model:
-            return self._model_to_entity(model)
-        else:
-            raise ValueError(f"UserProfile with id {id} not found.")
+        model = self._get(id)
+        return self._model_to_entity(model)
 
     def get_by_pid(self, pid: UUID) -> UserProfile:
         stmt = select(UserProfileModel).where(UserProfileModel.pid == pid)
@@ -41,7 +44,7 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         if model:
             return self._model_to_entity(model)
         else:
-            raise ValueError(f"UserProfile with pid {pid} not found.")
+            raise UserProfileNotFound(f"UserProfile with pid {pid} not found.")
 
     def get_by_keycloak_id(self, kid: UUID) -> UserProfile:
         stmt = select(UserProfileModel).where(UserProfileModel.keycloak_user_id == kid)
@@ -50,7 +53,7 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         if model:
             return self._model_to_entity(model)
         else:
-            raise ValueError(f"UserProfile with keycloak_id {kid} not found.")
+            raise UserProfileNotFound(f"UserProfile with keycloak_id {kid} not found.")
 
     def create(self, user_id: UUID, created_by: int | None) -> UserProfile:
         user_profile = UserProfile(keycloak_user_id=user_id, created_by=created_by)
@@ -67,21 +70,17 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             model.updated_by = user_profile.updated_by
             return self._model_to_entity(model)
         else:
-            raise ValueError(f"UserProfile with id {user_profile.id} not found.")
+            raise UserProfileNotFound(
+                f"UserProfile with id {user_profile.id} not found."
+            )
 
     def disable(self, user_profile_id: int) -> None:
-        model = self.session.query(UserProfileModel).get(user_profile_id)
-        if model is not None:
-            model.is_enabled = False
-        else:
-            raise ValueError(f"UserProfile with id {user_profile_id} not found.")
+        model = self._get(user_profile_id)
+        model.is_enabled = False
 
     def delete(self, user_profile_id: int) -> None:
-        model = self.session.query(UserProfileModel).get(user_profile_id)
-        if model is not None:
-            self.session.delete(model)
-        else:
-            raise ValueError(f"UserProfile with id {user_profile_id} not found.")
+        model = self._get(user_profile_id)
+        self.session.delete(model)
 
     def assign_role(
         self, user_id: int, role_id: int, institution_id: int | None = None
@@ -90,14 +89,16 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         role = self.session.get(RoleModel, role_id)
 
         if user_profile is None:
-            raise ValueError(f"UserProfile with id {user_id} not found.")
+            raise UserProfileNotFound(f"UserProfile with id {user_id} not found.")
         elif role is None:
-            raise ValueError(f"Role with id {role_id} not found.")
+            raise RoleNotFound(f"Role with id {role_id} not found.")
         elif institution_id is not None:
             institution = self.session.get(InstitutionModel, institution_id)
 
             if institution is None:
-                raise ValueError(f"Institution with id {institution_id} not found.")
+                raise InstitutionNotFound(
+                    f"Institution with id {institution_id} not found."
+                )
 
         user_role = UserRoleModel(
             user_id=user_id, role_id=role_id, institution_id=institution_id
@@ -115,7 +116,7 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         user_role = query.first()
 
         if user_role is None:
-            raise ValueError(
+            raise RoleNotFound(
                 f"User ({user_id}) does not have Role ({role_id}) (for institution - {institution_id})."
             )
 
@@ -128,14 +129,16 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         permission = self.session.get(PermissionModel, permission_id)
 
         if user_profile is None:
-            raise ValueError(f"UserProfile with id {user_id} not found.")
+            raise UserProfileNotFound(f"UserProfile with id {user_id} not found.")
         elif permission is None:
-            raise ValueError(f"Permission with id {permission_id} not found.")
+            raise PermissionNotFound(f"Permission with id {permission_id} not found.")
         elif institution_id is not None:
             institution = self.session.get(InstitutionModel, institution_id)
 
             if institution is None:
-                raise ValueError(f"Institution with id {institution_id} not found.")
+                raise InstitutionNotFound(
+                    f"Institution with id {institution_id} not found."
+                )
 
         user_role = UserPermissionModel(
             user_id=user_id, permission_id=permission_id, institution_id=institution_id
@@ -153,7 +156,7 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         user_role = query.first()
 
         if user_role is None:
-            raise ValueError(
+            raise PermissionNotFound(
                 f"User ({user_id}) does not have Permission ({permission_id}) (for institution - {institution_id})."
             )
 
@@ -192,12 +195,12 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         if model:
             return model.id
         else:
-            raise ValueError(f"UserProfile with pid {pid} not found.")
+            raise UserProfileNotFound(f"UserProfile with pid {pid} not found.")
 
     def _get(self, id: int) -> UserProfileModel:
         user_profile = self.session.get(UserProfileModel, id)
         if user_profile is None:
-            raise ValueError(f"UserProfile with id {id} not found.")
+            raise UserProfileNotFound(f"UserProfile with id {id} not found.")
 
         return user_profile
 

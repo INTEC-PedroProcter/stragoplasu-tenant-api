@@ -1,7 +1,7 @@
 from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from domain.entities.user_profile import UserProfile
+from domain.entities import UserProfile, UserGrant, ScopedPermission
 from domain.repositories import UserProfileRepository
 from infrastructure.persistence.sqlalchemy.models import (
     UserProfileModel,
@@ -152,6 +152,40 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             )
 
         self.session.delete(user_role)
+
+    def get_user_grants(self, user_id: int) -> UserGrant:
+        user_profile = self._get(user_id)
+
+        institutions = [
+            o.organization.institution_id
+            for o in user_profile.organizations
+            if o.is_enabled and o.organization.is_enabled
+        ]
+        roles = user_profile.role_assignments
+        scoped_permissions = []
+
+        for role in roles:
+            if role.role.is_global and role.institution_id is not None:
+                continue
+
+            if not role.role.is_global and not role.institution_id in institutions:
+                continue
+
+            for perm in role.role.permissions:
+                scoped_permissions.append(
+                    ScopedPermission(perm.permission.name, role.institution_id)
+                )
+
+        user_grants = UserGrant(self._model_to_entity(user_profile), scoped_permissions)
+
+        return user_grants
+
+    def _get(self, id: int) -> UserProfileModel:
+        user_profile = self.session.get(UserProfileModel, id)
+        if user_profile is None:
+            raise ValueError(f"UserProfile with id {id} not found.")
+
+        return user_profile
 
     def _model_to_entity(self, model: UserProfileModel):
         return UserProfile(

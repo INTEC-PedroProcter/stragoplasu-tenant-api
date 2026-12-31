@@ -17,7 +17,7 @@ class UserPermissionModel(Base):
     permission_id: Mapped[int] = mapped_column(
         ForeignKey("Permission.id"), nullable=False
     )
-    institution_id: Mapped[int] = mapped_column(
+    institution_id: Mapped[int | None] = mapped_column(
         ForeignKey("Institution.id"), nullable=True
     )
     user: Mapped[UserProfileModel] = relationship(

@@ -53,6 +53,14 @@ async def identity_provider_error_handler(
         content={"detail": "The identity provider request failed."},
     )
 
+async def permission_denied_error_handler(
+    request: Request, exc: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_403_FORBIDDEN,
+        content={"detail": "The user is missing the permissions required."},
+    )
+
 
 def register_exception_handlers(app: FastAPI) -> None:
     not_found_exceptions = (

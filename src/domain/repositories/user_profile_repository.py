@@ -12,6 +12,12 @@ class UserProfileRepository(ABC):
     @abstractmethod
     def list_paginated(self, offset: int, limit: int) -> tuple[List[UserProfile], int]:
         """Return a page of users and the total number of matching users."""
+
+    @abstractmethod
+    def list_by_institution_paginated(
+        self, institution_id: int, offset: int, limit: int
+    ) -> tuple[List[UserProfile], int]:
+        """List distinct user profiles linked through organizations in an institution."""
         pass
 
     @abstractmethod

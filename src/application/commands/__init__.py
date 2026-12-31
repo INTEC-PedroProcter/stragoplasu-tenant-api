@@ -4,6 +4,7 @@ from .users import (
 	CreateUserInOrganizationCommand,
 	RemoveRoleCommand,
 )
+from .institutions import CreateInstitutionCommand, UpdateInstitutionCommand
 
 __all__ = [
 	"AssignRoleCommand",

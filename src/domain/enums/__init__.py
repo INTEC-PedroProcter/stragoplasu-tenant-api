@@ -1,1 +1,2 @@
 from .user_permissions import UserPermission
+from .institution_permissions import InstitutionPermission

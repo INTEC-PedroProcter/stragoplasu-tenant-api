@@ -1,16 +1,17 @@
 import logging
-from uuid import UUID
 from collections.abc import Callable
+from uuid import UUID
+
+from application.commands.users import CreateUserInOrganizationCommand
+from application.exceptions import OrganizationNotFound
+from application.interfaces import IdentityProvider, UnitOfWork
 from domain.enums import UserPermission
 from domain.services import AuthorizationService
-from application.interfaces import UnitOfWork, IdentityProvider
-from application.commands import CreateUserCommand
-from application.responses.user_reponse import UserResponse
 
 logger = logging.getLogger(__name__)
 
 
-class CreateUserUseCase:
+class CreateUserInOrganizationUseCase:
     def __init__(
         self,
         uow_factory: Callable[[], UnitOfWork],
@@ -21,27 +22,39 @@ class CreateUserUseCase:
         self.identity_provider = identity_provider
         self.authorization_service = authorization_service
 
-    def execute(self, user: CreateUserCommand, created_by: UUID) -> str:
+    def execute(
+        self, user: CreateUserInOrganizationCommand, created_by: UUID
+    ) -> str:
         with self.uow_factory() as uow:
             creator_id = uow.user_profiles.get_id(created_by)
             grants = uow.user_profiles.get_user_grants(creator_id)
             self.authorization_service.require_permission(
                 grants, UserPermission.CREATE, None
             )
+            organization = uow.organizations.get_by_pid(user.organization_pid)
+            organization_id = organization.id
+            if organization_id is None:
+                raise OrganizationNotFound(
+                    f"Organization ({user.organization_pid}) not found."
+                )
 
-        user_id = self.identity_provider.create_user(
+        keycloak_user_id = self.identity_provider.create_user(
             user.first_names, user.last_names, user.email, user.password
         )
 
         try:
             with self.uow_factory() as uow:
-                created_user = uow.user_profiles.create(user_id, creator_id)
+                created_user = uow.user_profiles.create(keycloak_user_id, creator_id)
                 created_pid = created_user.pid.hex
+                created_user_id = uow.user_profiles.get_id(created_user.pid)
+                uow.organizations.add_user_to_organization(
+                    created_user_id, organization_id
+                )
         except Exception:
-            logger.exception("Failed to create local user profile")
+            logger.exception("Failed to create local user or organization membership")
 
             try:
-                self.identity_provider.delete_user(user_id.hex)
+                self.identity_provider.delete_user(keycloak_user_id.hex)
             except Exception as cleanup_exc:
                 logger.exception("Failed to delete keycloak user")
                 raise RuntimeError(
@@ -51,16 +64,3 @@ class CreateUserUseCase:
             raise
 
         return created_pid
-
-
-class GetUserByKeycloakIDUseCase:
-    def __init__(self, uow_factory: Callable[[], UnitOfWork]):
-        self.uow_factory = uow_factory
-
-    def execute(self, kid: UUID) -> UserResponse:
-        with self.uow_factory() as uow:
-            entity = uow.user_profiles.get_by_keycloak_id(kid)
-
-            return UserResponse(
-                entity.pid, entity.keycloak_user_id.hex, entity.is_enabled
-            )

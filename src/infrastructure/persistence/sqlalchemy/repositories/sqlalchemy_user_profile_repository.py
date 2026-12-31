@@ -1,5 +1,5 @@
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from domain.repositories import UserProfileRepository
 from domain.entities import (
@@ -32,6 +32,17 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
     def list(self) -> list[UserProfile]:
         models = self.session.query(UserProfileModel).all()
         return [self._model_to_entity(model) for model in models]
+
+    def list_paginated(self, offset: int, limit: int) -> tuple[list[UserProfile], int]:
+        total = self.session.scalar(select(func.count()).select_from(UserProfileModel))
+        stmt = (
+            select(UserProfileModel)
+            .order_by(UserProfileModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
 
     def get_by_id(self, id: int) -> UserProfile:
         model = self._get(id)

@@ -17,6 +17,7 @@ from application.exceptions import (
     UserOrganizationNotFound,
     UserProfileNotFound,
 )
+from domain.exceptions import PermissionDeniedError
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ async def identity_provider_error_handler(
         content={"detail": "The identity provider request failed."},
     )
 
+
 async def permission_denied_error_handler(
     request: Request, exc: Exception
 ) -> JSONResponse:
@@ -78,9 +80,10 @@ def register_exception_handlers(app: FastAPI) -> None:
     )
     for exception_type in not_found_exceptions:
         app.add_exception_handler(exception_type, not_found_exception_handler)
-    
+
     app.add_exception_handler(
         IdentityAlreadyExistsError, identity_already_exists_handler
     )
     app.add_exception_handler(IdentityNotFoundError, identity_not_found_handler)
     app.add_exception_handler(IdentityProviderError, identity_provider_error_handler)
+    app.add_exception_handler(PermissionDeniedError, permission_denied_error_handler)

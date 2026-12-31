@@ -180,6 +180,15 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
 
         return user_grants
 
+    def get_id(self, pid) -> int:
+        stmt = select(UserProfileModel).where(UserProfileModel.pid == pid)
+        model = self.session.scalar(stmt)
+
+        if model:
+            return model.id
+        else:
+            raise ValueError(f"UserProfile with pid {pid} not found.")
+
     def _get(self, id: int) -> UserProfileModel:
         user_profile = self.session.get(UserProfileModel, id)
         if user_profile is None:

@@ -2,8 +2,7 @@ from collections.abc import Callable
 from uuid import UUID
 
 from application.interfaces import UnitOfWork
-from application.responses.paginated_users_response import PaginatedUsersResponse
-from application.responses.user_reponse import UserResponse
+from application.responses.users import PaginatedUsersResponse, UserResponse
 from domain.enums import UserPermission
 from domain.services import AuthorizationService
 

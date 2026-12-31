@@ -1,1 +1,3 @@
-from .user_reponse import UserResponse
+from .users import PaginatedUsersResponse, UserResponse
+
+__all__ = ["PaginatedUsersResponse", "UserResponse"]

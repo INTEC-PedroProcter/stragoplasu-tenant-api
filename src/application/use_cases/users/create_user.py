@@ -2,7 +2,7 @@ import logging
 from collections.abc import Callable
 from uuid import UUID
 
-from application.commands import CreateUserCommand
+from application.commands.users import CreateUserCommand
 from application.interfaces import IdentityProvider, UnitOfWork
 from domain.enums import UserPermission
 from domain.services import AuthorizationService

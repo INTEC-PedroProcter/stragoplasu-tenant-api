@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, status
 from typing import Annotated, Callable
 from domain.services import AuthorizationService
-from application.commands import CreateUserCommand
+from application.commands.users import CreateUserCommand
 from application.interfaces import IdentityProvider
-from application.responses.user_reponse import UserResponse
+from application.responses.users import UserResponse
 from application.use_cases import CreateUserUseCase
 from presentation.api.dependencies import (
     get_uow_factory,

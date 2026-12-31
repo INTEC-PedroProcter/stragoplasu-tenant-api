@@ -2,7 +2,7 @@ import logging
 from collections.abc import Callable
 from uuid import UUID
 
-from application.commands import CreateUserInOrganizationCommand
+from application.commands.users import CreateUserInOrganizationCommand
 from application.exceptions import OrganizationNotFound
 from application.interfaces import IdentityProvider, UnitOfWork
 from domain.enums import UserPermission

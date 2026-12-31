@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from application.responses.user_reponse import UserResponse
+from .user_response import UserResponse
 
 
 @dataclass(frozen=True)

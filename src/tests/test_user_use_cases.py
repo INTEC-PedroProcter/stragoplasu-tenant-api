@@ -2,7 +2,7 @@ import unittest
 from contextlib import AbstractContextManager
 from uuid import UUID, uuid4
 
-from application.commands import (
+from application.commands.users import (
     AssignRoleCommand,
     CreateUserCommand,
     CreateUserInOrganizationCommand,

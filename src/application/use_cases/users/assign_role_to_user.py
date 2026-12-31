@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from uuid import UUID
 
-from application.commands import AssignRoleCommand
+from application.commands.users import AssignRoleCommand
 from application.exceptions import UserProfileNotFound
 from application.interfaces import UnitOfWork
 from domain.enums import UserPermission

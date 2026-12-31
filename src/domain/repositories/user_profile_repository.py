@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
-from typing import List, Any
+from typing import List
 from uuid import UUID
-from domain.entities.user_profile import UserProfile
+from domain.entities import UserProfile, UserGrant
 
 
 class UserProfileRepository(ABC):
@@ -59,4 +59,8 @@ class UserProfileRepository(ABC):
     def remove_permission(
         self, user_id: int, permission_id: int, institution_id: int | None = None
     ) -> None:
+        pass
+
+    @abstractmethod
+    def get_user_grants(self, user_id: int) -> UserGrant:
         pass

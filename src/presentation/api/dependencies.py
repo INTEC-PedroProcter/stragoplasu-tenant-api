@@ -58,7 +58,7 @@ def get_current_user(
             raise credentials_exception
 
         sub = UUID(sub)
-    except InvalidTokenError, ValueError:
+    except (InvalidTokenError, ValueError):
         raise credentials_exception
 
     use_case = GetUserByKeycloakIDUseCase(uow_factory)

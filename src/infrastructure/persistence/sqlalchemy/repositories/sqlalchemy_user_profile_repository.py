@@ -1,8 +1,14 @@
 from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from domain.entities.user_profile import UserProfile
 from domain.repositories import UserProfileRepository
+from domain.entities import (
+    UserProfile,
+    UserGrant,
+    ScopedPermission,
+    ScopedUserOrganization,
+    ScopedRole,
+)
 from infrastructure.persistence.sqlalchemy.models import (
     UserProfileModel,
     RoleModel,
@@ -152,6 +158,48 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             )
 
         self.session.delete(user_role)
+
+    def get_user_grants(self, user_id: int) -> UserGrant:
+        user_profile = self._get(user_id)
+
+        orgs = tuple(
+            ScopedUserOrganization.create(
+                user_org.organization.institution_id,
+                user_org.is_enabled,
+                user_org.organization.is_enabled,
+            )
+            for user_org in user_profile.organizations
+        )
+        roles = tuple(
+            ScopedRole.create(
+                user_role.role.is_global,
+                tuple(
+                    ScopedPermission(
+                        role_perm.permission.name, user_role.institution_id
+                    )
+                    for role_perm in user_role.role.permissions
+                ),
+            )
+            for user_role in user_profile.role_assignments
+        )
+
+        return UserGrant.create(self._model_to_entity(user_profile), orgs, roles)
+
+    def get_id(self, pid) -> int:
+        stmt = select(UserProfileModel).where(UserProfileModel.pid == pid)
+        model = self.session.scalar(stmt)
+
+        if model:
+            return model.id
+        else:
+            raise ValueError(f"UserProfile with pid {pid} not found.")
+
+    def _get(self, id: int) -> UserProfileModel:
+        user_profile = self.session.get(UserProfileModel, id)
+        if user_profile is None:
+            raise ValueError(f"UserProfile with id {id} not found.")
+
+        return user_profile
 
     def _model_to_entity(self, model: UserProfileModel):
         return UserProfile(

@@ -1,2 +1,2 @@
-class FileMetadataNotFound(BaseException):
+class FileMetadataNotFound(Exception):
     pass

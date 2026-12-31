@@ -1,6 +1,6 @@
-class InstitutionNotFound(BaseException):
+class InstitutionNotFound(Exception):
     pass
 
 
-class InstitutionStatusNotFound(BaseException):
+class InstitutionStatusNotFound(Exception):
     pass

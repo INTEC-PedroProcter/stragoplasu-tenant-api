@@ -25,7 +25,6 @@ class KeycloakIdentityProvider(IdentityProvider):
     def create_user(
         self, first_name: str, last_name: str, email: str, password: str
     ) -> UUID:
-        token = self.token_provider.get_access_token()
         data = {
             "firstName": first_name,
             "lastName": last_name,
@@ -37,6 +36,7 @@ class KeycloakIdentityProvider(IdentityProvider):
         }
 
         try:
+            token = self.token_provider.get_access_token()
             response = self.http_client.post(
                 self.users_url,
                 headers={
@@ -44,35 +44,56 @@ class KeycloakIdentityProvider(IdentityProvider):
                 },
                 json=data,
             )
-        except httpx.RequestError as e:
+        except httpx.HTTPError as e:
             raise IdentityProviderError(
                 "Unable to communicate with identity provider."
             ) from e
 
         if response.status_code == 409:
             raise IdentityAlreadyExistsError(f"Identity already exists: {email}")
-        elif response.status_code == 403:
-            raise IdentityProviderError(f"Authorization error.")
-        elif response.status_code == 500:
+        if response.status_code in (401, 403):
             raise IdentityProviderError(
-                "Something went wrong with the identity provider."
+                f"Identity provider authorization failed (HTTP {response.status_code})."
+            )
+        if response.status_code != 201:
+            raise IdentityProviderError(
+                f"Identity provider returned unexpected HTTP status {response.status_code} while creating a user."
             )
 
-        location = response.headers["Location"]
+        location = response.headers.get("Location")
+        if not location:
+            raise IdentityProviderError(
+                "Identity provider created the user without returning a Location header."
+            )
 
-        return UUID(location.rstrip("/").split("/")[-1])
+        try:
+            return UUID(location.rstrip("/").split("/")[-1])
+        except (ValueError, AttributeError) as e:
+            raise IdentityProviderError(
+                "Identity provider returned an invalid user identifier."
+            ) from e
 
     def delete_user(self, user_id: str) -> None:
-        token = self.token_provider.get_access_token()
-
-        response = self.http_client.delete(
-            f"{self.users_url}/{user_id}",
-            headers={
-                "Authorization": f"Bearer {token}",
-            },
-        )
+        try:
+            token = self.token_provider.get_access_token()
+            response = self.http_client.delete(
+                f"{self.users_url}/{user_id}",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                },
+            )
+        except httpx.HTTPError as e:
+            raise IdentityProviderError(
+                "Unable to communicate with identity provider."
+            ) from e
 
         if response.status_code == 404:
             raise IdentityNotFoundError(f"Identity not found: {user_id}")
-        elif response.status_code == 403:
-            raise IdentityProviderError(f"Authorization error.")
+        if response.status_code in (401, 403):
+            raise IdentityProviderError(
+                f"Identity provider authorization failed (HTTP {response.status_code})."
+            )
+        if not response.is_success:
+            raise IdentityProviderError(
+                f"Identity provider returned unexpected HTTP status {response.status_code} while deleting a user."
+            )

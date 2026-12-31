@@ -8,7 +8,6 @@ from domain.services import AuthorizationService
 from application.responses.user_reponse import UserResponse
 from application.use_cases import GetUserByKeycloakIDUseCase
 from infrastructure.databases.sqlalchemy import SessionLocal
-from infrastructure.identity.token_provider import TokenProvider
 from infrastructure.persistence.sqlalchemy import SQLAlchemyUnitOfWork
 from infrastructure.identity.keycloak import KeycloakIdentityProvider
 from infrastructure.identity.keycloak import KeycloakTokenProvider
@@ -18,25 +17,20 @@ from presentation.helpers import decode_jwt_token
 
 http_client = httpx.Client()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=env.KEYCLOAK_TOKEN_URL)
+token_provider = KeycloakTokenProvider(
+    http_client,
+    env.KEYCLOAK_URL,
+    env.KEYCLOAK_REALM,
+    env.KEYCLOAK_CLIENT_ID,
+    env.KEYCLOAK_CLIENT_SECRET,
+)
 
 
 def get_uow_factory():
     return lambda: SQLAlchemyUnitOfWork(SessionLocal)
 
 
-def get_token_provider():
-    return KeycloakTokenProvider(
-        http_client,
-        env.KEYCLOAK_URL,
-        env.KEYCLOAK_REALM,
-        env.KEYCLOAK_CLIENT_ID,
-        env.KEYCLOAK_CLIENT_SECRET,
-    )
-
-
-def get_identity_provider(
-    token_provider: Annotated[TokenProvider, Depends(get_token_provider)],
-):
+def get_identity_provider():
     return KeycloakIdentityProvider(
         http_client, token_provider, env.KEYCLOAK_URL, env.KEYCLOAK_REALM
     )
@@ -81,6 +75,7 @@ def get_current_active_user(
     if not current_user.is_enable:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
+
 
 def get_authorization_service():
     return AuthorizationService()

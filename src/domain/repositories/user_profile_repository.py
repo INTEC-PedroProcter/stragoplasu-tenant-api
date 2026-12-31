@@ -64,3 +64,7 @@ class UserProfileRepository(ABC):
     @abstractmethod
     def get_user_grants(self, user_id: int) -> UserGrant:
         pass
+
+    @abstractmethod
+    def get_id(self, pid) -> int:
+        pass

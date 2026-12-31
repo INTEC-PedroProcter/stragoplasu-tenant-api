@@ -30,7 +30,6 @@ class CreateUserUseCase:
             with self.uow_factory() as uow:
                 created_user = uow.user_profiles.create(user_id, creator_id)
                 created_pid = created_user.pid.hex
-                uow.commit()
         except Exception:
             logger.exception("Failed to create local user profile")
 

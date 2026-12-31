@@ -1,6 +1,6 @@
 from typing import List
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from domain.repositories import InstitutionRepository
 from domain.entities import Institution, InstitutionStatus
@@ -24,6 +24,17 @@ class SQLAlchemyInstitutionRepository(InstitutionRepository):
         stmt = select(InstitutionModel)
         models = self.session.scalars(stmt)
         return [self._model_to_entity(m) for m in models]
+
+    def list_paginated(self, offset: int, limit: int) -> tuple[List[Institution], int]:
+        total = self.session.scalar(select(func.count()).select_from(InstitutionModel))
+        stmt = (
+            select(InstitutionModel)
+            .order_by(InstitutionModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
 
     def get_by_id(self, id: int) -> Institution:
         model = self.session.get(InstitutionModel, id)
@@ -77,6 +88,9 @@ class SQLAlchemyInstitutionRepository(InstitutionRepository):
         model = self.session.get(InstitutionModel, institution.id)
 
         if model is not None:
+            status = self.session.get(InstitutionStatusModel, institution.status_id)
+            if status is None:
+                raise InstitutionStatusNotFound()
             model.rnc = institution.rnc
             model.name = institution.name
             model.status = institution.status_id
@@ -85,6 +99,26 @@ class SQLAlchemyInstitutionRepository(InstitutionRepository):
             return self._model_to_entity(model)
         else:
             raise InstitutionNotFound()
+
+    def update_status(
+        self, institution_id: int, status_id: int, updated_by: int
+    ) -> Institution:
+        model = self.session.get(InstitutionModel, institution_id)
+        if model is None:
+            raise InstitutionNotFound()
+
+        status = self.session.get(InstitutionStatusModel, status_id)
+        if status is None:
+            raise InstitutionStatusNotFound()
+
+        updater = self.session.get(UserProfileModel, updated_by)
+        if updater is None:
+            raise UserProfileNotFound()
+
+        model.status = status_id
+        model.updated_by = updated_by
+        self.session.flush()
+        return self._model_to_entity(model)
 
     def delete(self, institution_id: int) -> None:
         model = self.session.get(InstitutionModel, institution_id)

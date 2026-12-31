@@ -1,5 +1,5 @@
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from domain.repositories import UserProfileRepository
 from domain.entities import (
@@ -16,6 +16,8 @@ from infrastructure.persistence.sqlalchemy.models import (
     InstitutionModel,
     UserRoleModel,
     UserPermissionModel,
+    UserOrganizationModel,
+    OrganizationModel,
 )
 from application.exceptions import (
     UserProfileNotFound,
@@ -32,6 +34,32 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
     def list(self) -> list[UserProfile]:
         models = self.session.query(UserProfileModel).all()
         return [self._model_to_entity(model) for model in models]
+
+    def list_by_institution_paginated(
+        self, institution_id: int, offset: int, limit: int
+    ) -> tuple[list[UserProfile], int]:
+        matching_users = (
+            select(UserProfileModel.id)
+            .join(UserOrganizationModel, UserOrganizationModel.user_id == UserProfileModel.id)
+            .join(OrganizationModel, OrganizationModel.id == UserOrganizationModel.organization_id)
+            .where(
+                OrganizationModel.institution_id == institution_id,
+                OrganizationModel.is_enabled.is_(True),
+                UserOrganizationModel.is_enabled.is_(True),
+            )
+            .distinct()
+            .subquery()
+        )
+        total = self.session.scalar(select(func.count()).select_from(matching_users))
+        stmt = (
+            select(UserProfileModel)
+            .where(UserProfileModel.id.in_(select(matching_users.c.id)))
+            .order_by(UserProfileModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
 
     def get_by_id(self, id: int) -> UserProfile:
         model = self._get(id)

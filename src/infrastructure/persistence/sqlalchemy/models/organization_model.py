@@ -28,7 +28,7 @@ class OrganizationModel(Base):
     code: Mapped[str] = mapped_column(String(127), unique=True, nullable=False)
     name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     type_id: Mapped[int] = mapped_column(
-        ForeignKey("InstitutionType.id"), nullable=False
+        ForeignKey("OrganizationType.id"), nullable=False
     )
 
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)

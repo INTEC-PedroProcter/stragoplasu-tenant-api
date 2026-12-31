@@ -1,7 +1,8 @@
 import logging
 from uuid import UUID
-from typing import Optional
 from collections.abc import Callable
+from domain.enums import UserPermission
+from domain.services import AuthorizationService
 from application.interfaces import UnitOfWork, IdentityProvider
 from application.commands import CreateUserCommand
 from application.responses.user_reponse import UserResponse
@@ -11,15 +12,21 @@ logger = logging.getLogger(__name__)
 
 class CreateUserUseCase:
     def __init__(
-        self, uow_factory: Callable[[], UnitOfWork], identity_provider: IdentityProvider
+        self,
+        uow_factory: Callable[[], UnitOfWork],
+        identity_provider: IdentityProvider,
+        authorization_service: AuthorizationService,
     ):
         self.uow_factory = uow_factory
         self.identity_provider = identity_provider
+        self.authorization_service = authorization_service
 
     def execute(self, user: CreateUserCommand, created_by: UUID) -> str:
         with self.uow_factory() as uow:
-            creator_id = (
-                uow.user_profiles.get_by_pid(created_by).id if created_by else None
+            creator_id = uow.user_profiles.get_id(created_by)
+            grants = uow.user_profiles.get_user_grants(creator_id)
+            self.authorization_service.require_permission(
+                grants, UserPermission.CREATE, None
             )
 
         user_id = self.identity_provider.create_user(

@@ -46,6 +46,8 @@ class SQLAlchemyUnitOfWork(UnitOfWork):
         else:
             self.commit()
 
+        self.session.close()
+
     def commit(self) -> None:
         self.session.commit()
 

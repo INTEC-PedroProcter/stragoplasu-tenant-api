@@ -26,7 +26,7 @@ class UserProfileModel(Base):
         DateTime, default=get_utc_now, onupdate=get_utc_now
     )
     updated_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    role_assigments: Mapped[List[UserRoleModel]] = relationship()
+    role_assignments: Mapped[List[UserRoleModel]] = relationship(back_populates="user")
     permission_assignments: Mapped[List[UserPermissionModel]] = relationship(
         back_populates="user"
     )

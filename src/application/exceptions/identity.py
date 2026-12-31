@@ -2,9 +2,9 @@ class IdentityProviderError(Exception):
     pass
 
 
-class IdentityAlreadyExistsError(IdentityProviderError):
+class IdentityAlreadyExistsError(Exception):
     pass
 
 
-class IdentityNotFoundError(IdentityProviderError):
+class IdentityNotFoundError(Exception):
     pass

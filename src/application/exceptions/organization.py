@@ -1,10 +1,10 @@
-class OrganizationNotFound(BaseException):
+class OrganizationNotFound(Exception):
     pass
 
 
-class OrganizationTypeNotFound(BaseException):
+class OrganizationTypeNotFound(Exception):
     pass
 
 
-class UserOrganizationNotFound(BaseException):
+class UserOrganizationNotFound(Exception):
     pass

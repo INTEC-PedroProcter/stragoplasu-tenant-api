@@ -21,6 +21,13 @@ class UserProfileRepository(ABC):
         pass
 
     @abstractmethod
+    def list_by_institution_paginated(
+        self, institution_id: int, offset: int, limit: int
+    ) -> tuple[List[UserProfile], int]:
+        """List distinct user profiles linked through organizations in an institution."""
+        pass
+
+    @abstractmethod
     def get_by_id(self, id: int) -> UserProfile:
         pass
 

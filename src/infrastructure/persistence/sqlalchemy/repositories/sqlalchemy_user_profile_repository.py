@@ -51,8 +51,14 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
     ) -> tuple[list[UserProfile], int]:
         matching_users = (
             select(UserProfileModel.id)
-            .join(UserOrganizationModel, UserOrganizationModel.user_id == UserProfileModel.id)
-            .join(OrganizationModel, OrganizationModel.id == UserOrganizationModel.organization_id)
+            .join(
+                UserOrganizationModel,
+                UserOrganizationModel.user_id == UserProfileModel.id,
+            )
+            .join(
+                OrganizationModel,
+                OrganizationModel.id == UserOrganizationModel.organization_id,
+            )
             .where(
                 OrganizationModel.institution_id == institution_id,
                 OrganizationModel.is_enabled.is_(True),

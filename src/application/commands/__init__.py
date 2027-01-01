@@ -5,10 +5,4 @@ from .users import (
     RemoveRoleCommand,
 )
 from .institutions import CreateInstitutionCommand, UpdateInstitutionCommand
-
-__all__ = [
-    "AssignRoleCommand",
-    "CreateUserCommand",
-    "CreateUserInOrganizationCommand",
-    "RemoveRoleCommand",
-]
+from .organizations import CreateOrganizationCommand, UpdateOrganizationCommand

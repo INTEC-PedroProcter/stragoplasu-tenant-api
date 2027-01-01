@@ -26,11 +26,14 @@ class UpdateInstitutionUseCase:
             actor_id = uow.user_profiles.get_id(updated_by)
             grants = uow.user_profiles.get_user_grants(actor_id)
             institution = uow.institutions.get_by_pid(command.pid)
+
             if institution.id is None:
                 raise InstitutionNotFound()
+            
             self.authorization_service.require_permission(
-                grants, InstitutionPermission.UPDATE, institution.id
+                grants, InstitutionPermission.UPDATE, None
             )
+            
             institution.name = command.name
             institution.rnc = command.rnc
             institution.status_id = command.status_id

@@ -84,6 +84,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
             model.name = organization.name
             model.is_enabled = organization.is_enabled
             model.updated_by = organization.updated_by
+            self.session.flush()
             return self._model_to_entity(model)
         else:
             raise OrganizationNotFound(f"Organization ({id}) not found.")

@@ -4,5 +4,4 @@ from .institutions import (
 	PaginatedInstitutionUsersResponse,
 	PaginatedInstitutionsResponse,
 )
-
-__all__ = ["PaginatedUsersResponse", "UserResponse"]
+from .organizations import OrganizationResponse

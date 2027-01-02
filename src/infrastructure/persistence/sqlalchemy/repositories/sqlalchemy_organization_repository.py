@@ -1,6 +1,6 @@
 from typing import List
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from application.exceptions import (
     OrganizationNotFound,
@@ -31,6 +31,24 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         total = self.session.scalar(select(func.count()).select_from(OrganizationModel))
         stmt = (
             select(OrganizationModel)
+            .order_by(OrganizationModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
+
+    def list_by_institution_paginated(
+        self, institution_id: int, offset: int, limit: int
+    ) -> tuple[List[Organization], int]:
+        total = self.session.scalar(
+            select(func.count()).select_from(OrganizationModel).where(
+                OrganizationModel.institution_id == institution_id
+            )
+        )
+        stmt = (
+            select(OrganizationModel)
+            .where(OrganizationModel.institution_id == institution_id)
             .order_by(OrganizationModel.id)
             .offset(offset)
             .limit(limit)

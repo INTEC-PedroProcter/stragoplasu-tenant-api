@@ -36,16 +36,35 @@ class ListOrganizationsUseCase:
             validate_page(offset, limit)
             organizations = uow.organizations.list_paginated(offset=offset, limit=limit)
 
-            return [
-                OrganizationResponse(
-                    pid=organization.pid,
-                    name=organization.name,
-                    type=organization.type_id,
-                    parent_organization_pid=None,  # Assuming parent organization is not included in the response
-                    parent_organization=None,  # Assuming parent organization is not included in the response
-                    is_enabled=organization.is_enabled,
-                    institution=institution.name,
-                    institution_pid=institution.pid,
+            response = []
+            for org in organizations[0]:
+                parent_organization_pid = None
+                parent_organization_name = None
+                if org.parent_organization_id is not None:
+                    parent_organization = uow.organizations.get_by_id(
+                        org.parent_organization_id
+                    )
+                    
+                    parent_organization_pid = parent_organization.pid
+                    parent_organization_name = parent_organization.name
+
+                if org.parent_organization_id is not None:
+                    parent_org = uow.organizations.get_by_id(org.parent_organization_id)
+                    if parent_org.id is not None:
+                        parent_organization_pid = parent_org.pid
+                        parent_organization_name = parent_org.name
+
+                response.append(
+                    OrganizationResponse(
+                        pid=org.pid,
+                        name=org.name,
+                        type=org.type_id,
+                        parent_organization_pid=parent_organization_pid,
+                        parent_organization=parent_organization_name,
+                        institution_pid=institution.pid,
+                        institution=institution.name,
+                        is_enabled=org.is_enabled,
+                    )
                 )
-                for organization in organizations[0]
-            ]
+
+            return response

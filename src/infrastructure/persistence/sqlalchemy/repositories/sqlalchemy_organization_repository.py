@@ -63,6 +63,13 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
             OrganizationType(model.id, model.name, model.description) for model in models
         ]
 
+    def list_by_parent_organization_id(self, parent_organization_id: int) -> List[Organization]:
+        stmt = select(OrganizationModel).where(
+            OrganizationModel.parent_organization_id == parent_organization_id
+        )
+        models = self.session.scalars(stmt)
+        return [self._model_to_entity(model) for model in models]
+
     def get_by_id(self, id: int) -> Organization:
         model = self.session.get(OrganizationModel, id)
 

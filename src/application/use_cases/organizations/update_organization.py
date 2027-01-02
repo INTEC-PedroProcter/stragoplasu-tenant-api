@@ -5,6 +5,7 @@ from application.commands import UpdateOrganizationCommand
 from application.exceptions import (
     OrganizationNotFound,
     OrganizationsNotInSameInstitution,
+    OrganizationCannotBeItsOwnParent
 )
 from application.interfaces import UnitOfWork
 from application.responses import OrganizationResponse
@@ -33,6 +34,11 @@ class UpdateOrganizationUseCase:
             self.authorization_service.require_permission(
                 grants, OrganizationPermission.UPDATE, organization.institution_id
             )
+
+            if command.pid == command.parent_organization:
+                raise OrganizationCannotBeItsOwnParent(
+                    "Organization cannot be its own parent."
+                )
 
             if command.parent_organization is not None:
                 parent_organization = uow.organizations.get_by_pid(

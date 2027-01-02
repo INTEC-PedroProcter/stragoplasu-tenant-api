@@ -3,11 +3,8 @@ from uuid import UUID
 
 from application.interfaces import UnitOfWork
 from application.responses.institutions import PaginatedInstitutionsResponse
-from application.use_cases.institutions._helpers import (
-    DEFAULT_PAGE_LIMIT,
-    to_institution_response,
-    validate_page,
-)
+from application.use_cases._helpers import DEFAULT_PAGE_LIMIT, validate_page
+from application.use_cases.institutions._helpers import to_institution_response
 from domain.enums import InstitutionPermission
 from domain.services import AuthorizationService
 

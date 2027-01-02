@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from uuid import UUID
 
-from application.exceptions import OrganizationNotFound
+from application.exceptions import OrganizationNotFound, OrganizationHasAssociatedUsers
 from application.interfaces import UnitOfWork
 from domain.enums import OrganizationPermission
 from domain.services import AuthorizationService
@@ -31,6 +31,8 @@ class DeleteOrganizationUseCase:
 
             users = uow.user_profiles.list_by_organization(organization.id)
             if len(users) > 0:
-                raise ValueError("Cannot delete organization with associated users.")
+                raise OrganizationHasAssociatedUsers(
+                    "Cannot delete organization with associated users."
+                )
 
             uow.organizations.delete(organization.id)

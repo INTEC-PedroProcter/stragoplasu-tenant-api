@@ -32,7 +32,14 @@ class ListUsersUseCase:
 
             return PaginatedUsersResponse(
                 items=[
-                    UserResponse(user.pid, user.keycloak_user_id.hex, user.is_enabled)
+                    UserResponse(
+                        pid=user.pid,
+                        username=user.keycloak_user_id.hex,
+                        first_name=user.first_name,
+                        last_name=user.last_name,
+                        email=user.email,
+                        is_enable=user.is_enabled,
+                    )
                     for user in users
                 ],
                 total=total,

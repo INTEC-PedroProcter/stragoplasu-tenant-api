@@ -44,7 +44,13 @@ class CreateUserInOrganizationUseCase:
 
         try:
             with self.uow_factory() as uow:
-                created_user = uow.user_profiles.create(keycloak_user_id, creator_id)
+                created_user = uow.user_profiles.create(
+                    keycloak_user_id,
+                    user.first_names,
+                    user.last_names,
+                    user.email,
+                    creator_id,
+                )
                 created_pid = created_user.pid.hex
                 created_user_id = uow.user_profiles.get_id(created_user.pid)
                 uow.organizations.add_user_to_organization(

@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from uuid import UUID
 
+from application.exceptions.institution import InstitutionNotFound
 from application.interfaces import UnitOfWork
 from application.responses import OrganizationResponse, PaginatedOrganizationsResponse
 from application.use_cases._helpers import DEFAULT_PAGE_LIMIT, validate_page
@@ -33,8 +34,13 @@ class ListOrganizationsUseCase:
                 grants, OrganizationPermission.LIST, institution.id
             )
 
+            if institution.id is None:
+                raise InstitutionNotFound(f"Institution ({institution_pid}) not found.")
+
             validate_page(offset, limit)
-            organizations, total = uow.organizations.list_paginated(offset=offset, limit=limit)
+            organizations, total = uow.organizations.list_by_institution_paginated(
+                institution.id, offset=offset, limit=limit
+            )
 
             items = []
             for org in organizations:

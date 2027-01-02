@@ -14,5 +14,10 @@ class GetUserByKeycloakIDUseCase:
             entity = uow.user_profiles.get_by_keycloak_id(kid)
 
             return UserResponse(
-                entity.pid, entity.keycloak_user_id.hex, entity.is_enabled
+                pid=entity.pid,
+                username=entity.keycloak_user_id.hex,
+                first_name=entity.first_name,
+                last_name=entity.last_name,
+                email=entity.email,
+                is_enable=entity.is_enabled,
             )

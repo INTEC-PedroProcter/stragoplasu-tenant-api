@@ -51,7 +51,14 @@ class UserProfileRepository(ABC):
         pass
 
     @abstractmethod
-    def create(self, user_id: UUID, created_by: int | None) -> UserProfile:
+    def create(
+        self,
+        user_id: UUID,
+        first_name: str,
+        last_name: str,
+        email: str,
+        created_by: int | None,
+    ) -> UserProfile:
         pass
 
     @abstractmethod

@@ -27,6 +27,17 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         models = self.session.scalars(stmt)
         return [self._model_to_entity(m) for m in models]
 
+    def list_paginated(self, offset: int, limit: int) -> tuple[List[Organization], int]:
+        total = self.session.scalar(select(func.count()).select_from(OrganizationModel))
+        stmt = (
+            select(OrganizationModel)
+            .order_by(OrganizationModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
+
     def get_by_id(self, id: int) -> Organization:
         model = self.session.get(OrganizationModel, id)
 

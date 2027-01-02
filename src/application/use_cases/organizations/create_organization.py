@@ -2,7 +2,11 @@ from collections.abc import Callable
 from uuid import UUID
 
 from application.commands import CreateOrganizationCommand
-from application.exceptions import InstitutionNotFound, OrganizationNotFound
+from application.exceptions import (
+    InstitutionNotFound,
+    OrganizationNotFound,
+    OrganizationsNotInSameInstitution,
+)
 from application.interfaces import UnitOfWork
 from application.responses import OrganizationResponse
 from domain.enums import OrganizationPermission
@@ -40,6 +44,11 @@ class CreateOrganizationUseCase:
 
                 if parent_organization.id is None:
                     raise OrganizationNotFound("Parent organization not found.")
+
+                if parent_organization.institution_id != institution.id:
+                    raise OrganizationsNotInSameInstitution(
+                        "Parent organization does not belong to the same institution."
+                    )
 
                 parent_organization_id = parent_organization.id
                 parent_organization_pid = parent_organization.pid

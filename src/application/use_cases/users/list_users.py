@@ -3,14 +3,12 @@ from uuid import UUID
 
 from application.interfaces import UnitOfWork
 from application.responses.users import PaginatedUsersResponse, UserResponse
+from application.use_cases._helpers import DEFAULT_PAGE_LIMIT, validate_page
 from domain.enums import UserPermission
 from domain.services import AuthorizationService
 
 
 class ListUsersUseCase:
-    DEFAULT_LIMIT = 50
-    MAX_LIMIT = 100
-
     def __init__(
         self,
         uow_factory: Callable[[], UnitOfWork],
@@ -20,12 +18,9 @@ class ListUsersUseCase:
         self.authorization_service = authorization_service
 
     def execute(
-        self, listed_by: UUID, offset: int = 0, limit: int = DEFAULT_LIMIT
+        self, listed_by: UUID, offset: int = 0, limit: int = DEFAULT_PAGE_LIMIT
     ) -> PaginatedUsersResponse:
-        if offset < 0:
-            raise ValueError("offset must be non-negative")
-        if limit < 1 or limit > self.MAX_LIMIT:
-            raise ValueError(f"limit must be between 1 and {self.MAX_LIMIT}")
+        validate_page(offset, limit)
 
         with self.uow_factory() as uow:
             lister_id = uow.user_profiles.get_id(listed_by)

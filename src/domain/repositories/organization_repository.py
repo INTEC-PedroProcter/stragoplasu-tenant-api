@@ -14,6 +14,12 @@ class OrganizationRepository(ABC):
         pass
 
     @abstractmethod
+    def list_by_institution_paginated(
+        self, institution_id: int, offset: int, limit: int
+    ) -> tuple[List[Organization], int]:
+        pass
+
+    @abstractmethod
     def get_by_id(self, id: int) -> Organization:
         pass
 

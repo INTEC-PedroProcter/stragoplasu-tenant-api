@@ -2,7 +2,7 @@ from collections.abc import Callable
 from uuid import UUID
 
 from application.interfaces import UnitOfWork
-from application.responses import OrganizationResponse
+from application.responses import OrganizationResponse, PaginatedOrganizationsResponse
 from application.use_cases._helpers import DEFAULT_PAGE_LIMIT, validate_page
 from domain.enums import OrganizationPermission
 from domain.services import AuthorizationService
@@ -23,7 +23,7 @@ class ListOrganizationsUseCase:
         listed_by: UUID,
         offset: int = 0,
         limit: int = DEFAULT_PAGE_LIMIT,
-    ) -> list[OrganizationResponse]:
+    ) -> PaginatedOrganizationsResponse:
         with self.uow_factory() as uow:
             lister_id = uow.user_profiles.get_id(listed_by)
             institution = uow.institutions.get_by_pid(institution_pid)
@@ -34,17 +34,17 @@ class ListOrganizationsUseCase:
             )
 
             validate_page(offset, limit)
-            organizations = uow.organizations.list_paginated(offset=offset, limit=limit)
+            organizations, total = uow.organizations.list_paginated(offset=offset, limit=limit)
 
-            response = []
-            for org in organizations[0]:
+            items = []
+            for org in organizations:
                 parent_organization_pid = None
                 parent_organization_name = None
                 if org.parent_organization_id is not None:
                     parent_organization = uow.organizations.get_by_id(
                         org.parent_organization_id
                     )
-                    
+
                     parent_organization_pid = parent_organization.pid
                     parent_organization_name = parent_organization.name
 
@@ -54,7 +54,7 @@ class ListOrganizationsUseCase:
                         parent_organization_pid = parent_org.pid
                         parent_organization_name = parent_org.name
 
-                response.append(
+                items.append(
                     OrganizationResponse(
                         pid=org.pid,
                         name=org.name,
@@ -67,4 +67,6 @@ class ListOrganizationsUseCase:
                     )
                 )
 
-            return response
+            return PaginatedOrganizationsResponse(
+                items=items, total=total, offset=offset, limit=limit
+            )

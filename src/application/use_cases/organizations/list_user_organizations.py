@@ -3,7 +3,7 @@ from uuid import UUID
 
 from application.exceptions import OrganizationNotFound
 from application.interfaces import UnitOfWork
-from application.responses import UserResponse
+from application.responses import UserResponse, PaginatedOrganizationUsersResponse
 from application.use_cases._helpers import validate_page, DEFAULT_PAGE_LIMIT
 from domain.enums import OrganizationPermission
 from domain.services import AuthorizationService
@@ -24,7 +24,7 @@ class ListUserOrganizationsUseCase:
         listed_by: UUID,
         offset: int = 0,
         limit: int = DEFAULT_PAGE_LIMIT,
-    ) -> list[UserResponse]:
+    ) -> PaginatedOrganizationUsersResponse:
         with self.uow_factory() as uow:
             lister_id = uow.user_profiles.get_id(listed_by)
             organization = uow.organizations.get_by_pid(organization_pid)
@@ -39,16 +39,23 @@ class ListUserOrganizationsUseCase:
 
             validate_page(offset, limit)
 
-            page = uow.user_profiles.list_by_organization_paginated(
+            users, total = uow.user_profiles.list_by_organization_paginated(
                 organization.id, offset=offset, limit=limit
             )
 
-            return [
+            items = [
                 UserResponse(
                     pid=user.pid,
                     username=user.keycloak_user_id.hex,
                     # name=user.name,
                     is_enable=user.is_enabled,
                 )
-                for user in page[0]
+                for user in users
             ]
+
+            return PaginatedOrganizationUsersResponse(
+                items=items,
+                total=total,
+                offset=offset,
+                limit=limit,
+            )

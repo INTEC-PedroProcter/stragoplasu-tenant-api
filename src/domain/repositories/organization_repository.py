@@ -24,6 +24,10 @@ class OrganizationRepository(ABC):
         pass
 
     @abstractmethod
+    def list_by_parent_organization_id(self, parent_organization_id: int) -> List[Organization]:
+        pass
+
+    @abstractmethod
     def get_by_id(self, id: int) -> Organization:
         pass
 

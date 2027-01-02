@@ -35,4 +35,12 @@ class DeleteOrganizationUseCase:
                     "Cannot delete organization with associated users."
                 )
 
+            child_organizations = uow.organizations.list_by_parent_organization_id(
+                organization.id
+            )
+            if len(child_organizations) > 0:
+                raise OrganizationHasAssociatedUsers(
+                    "Cannot delete organization with associated child organizations."
+                )
+
             uow.organizations.delete(organization.id)

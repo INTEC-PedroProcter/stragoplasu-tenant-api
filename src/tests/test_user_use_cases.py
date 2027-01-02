@@ -41,6 +41,7 @@ class FakeUserProfileRepository:
         self.removed_roles: list[tuple[int, int, int | None]] = []
         self.disabled_user_ids: list[int] = []
         self.created_keycloak_id: UUID | None = None
+        self.created_profile_details: tuple[str, str, str] | None = None
 
     def get_id(self, pid: UUID) -> int:
         profile = self.profiles_by_pid.get(pid)
@@ -51,12 +52,23 @@ class FakeUserProfileRepository:
     def get_user_grants(self, user_id: int) -> UserGrant:
         return self.grants
 
-    def create(self, keycloak_user_id: UUID, created_by: int) -> UserProfile:
+    def create(
+        self,
+        keycloak_user_id: UUID,
+        first_name: str,
+        last_name: str,
+        email: str,
+        created_by: int,
+    ) -> UserProfile:
         self.created_keycloak_id = keycloak_user_id
+        self.created_profile_details = (first_name, last_name, email)
         created_profile = UserProfile(
             id=30,
             pid=UUID("12345678-1234-5678-1234-567812345678"),
             keycloak_user_id=keycloak_user_id,
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
             created_by=created_by,
         )
         self.profiles_by_pid[created_profile.pid] = created_profile
@@ -140,6 +152,10 @@ class UserUseCaseTests(unittest.TestCase):
 
         self.assertEqual(result, "12345678123456781234567812345678")
         self.assertEqual(repository.created_keycloak_id, identity_provider.user_id)
+        self.assertEqual(
+            repository.created_profile_details,
+            ("Ada", "Lovelace", "ada@example.test"),
+        )
         self.assertEqual(organizations.memberships, [(30, 20)])
         self.assertEqual(identity_provider.deleted_user_ids, [])
 
@@ -167,7 +183,14 @@ class UserUseCaseTests(unittest.TestCase):
 
     def test_view_user_requires_view_permission_and_returns_user(self) -> None:
         target_pid = uuid4()
-        target = UserProfile(id=30, pid=target_pid, keycloak_user_id=uuid4())
+        target = UserProfile(
+            id=30,
+            pid=target_pid,
+            keycloak_user_id=uuid4(),
+            first_name="Ada",
+            last_name="Lovelace",
+            email="ada@example.test",
+        )
         self.profiles[target_pid] = target
         repository = FakeUserProfileRepository(
             UserGrant(self.actor, (ScopedPermission("user:view", None),)),
@@ -180,6 +203,9 @@ class UserUseCaseTests(unittest.TestCase):
 
         self.assertEqual(response.pid, target_pid)
         self.assertEqual(response.username, target.keycloak_user_id.hex)
+        self.assertEqual(response.first_name, "Ada")
+        self.assertEqual(response.last_name, "Lovelace")
+        self.assertEqual(response.email, "ada@example.test")
         self.assertTrue(response.is_enable)
 
     def test_list_users_returns_requested_page_and_total(self) -> None:

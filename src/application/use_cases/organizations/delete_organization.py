@@ -30,4 +30,8 @@ class DeleteOrganizationUseCase:
             if organization.id is None:
                 raise OrganizationNotFound("Organization not found.")
 
+            users = uow.user_profiles.list_by_organization(organization.id)
+            if len(users) > 0:
+                raise ValueError("Cannot delete organization with associated users.")
+
             uow.organizations.delete(organization.id)

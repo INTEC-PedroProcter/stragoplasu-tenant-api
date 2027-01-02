@@ -78,5 +78,5 @@ class UserProfileRepository(ABC):
         pass
 
     @abstractmethod
-    def get_id(self, pid) -> int:
+    def get_id(self, pid: UUID) -> int:
         pass

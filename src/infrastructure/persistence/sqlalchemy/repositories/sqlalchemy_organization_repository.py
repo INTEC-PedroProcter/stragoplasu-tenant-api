@@ -56,6 +56,13 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         models = self.session.scalars(stmt).all()
         return [self._model_to_entity(model) for model in models], total or 0
 
+    def list_types(self) -> List[OrganizationType]:
+        stmt = select(OrganizationTypeModel)
+        models = self.session.scalars(stmt)
+        return [
+            OrganizationType(model.id, model.name, model.description) for model in models
+        ]
+
     def get_by_id(self, id: int) -> Organization:
         model = self.session.get(OrganizationModel, id)
 

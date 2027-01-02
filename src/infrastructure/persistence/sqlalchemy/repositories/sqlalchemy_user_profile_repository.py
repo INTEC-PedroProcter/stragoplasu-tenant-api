@@ -78,6 +78,21 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         models = self.session.scalars(stmt).all()
         return [self._model_to_entity(model) for model in models], total or 0
 
+    def list_by_organization(self, organization_id: int) -> list[UserProfile]:
+        stmt = (
+            select(UserProfileModel)
+            .join(
+                UserOrganizationModel,
+                UserOrganizationModel.user_id == UserProfileModel.id,
+            )
+            .where(
+                UserOrganizationModel.organization_id == organization_id,
+                UserOrganizationModel.is_enabled.is_(True),
+            )
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models]
+
     def get_by_id(self, id: int) -> UserProfile:
         model = self._get(id)
         return self._model_to_entity(model)

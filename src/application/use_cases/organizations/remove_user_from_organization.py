@@ -37,4 +37,4 @@ class RemoveUserFromOrganizationUseCase:
             if organization.id is None:
                 raise OrganizationNotFound("Organization not found.")
             
-            uow.organizations.remove_user_from_organization(organization.id, user.id)
+            uow.organizations.remove_user_from_organization(user.id, organization.id)

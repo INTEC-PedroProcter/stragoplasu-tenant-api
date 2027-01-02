@@ -37,4 +37,4 @@ class AddUserToOrganizationUseCase:
             if organization.id is None:
                 raise OrganizationNotFound("Organization not found.")
             
-            uow.organizations.add_user_to_organization(organization.id, user.id)
+            uow.organizations.add_user_to_organization(user.id, organization.id)

@@ -21,7 +21,7 @@ class InstitutionModel(Base):
     name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
 
     status: Mapped[int] = mapped_column(
-        ForeignKey("InstitutionStatus.id"), nullable=True
+        ForeignKey("InstitutionStatus.id"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=get_utc_now)
     created_by: Mapped[int] = mapped_column(

@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, List
 from datetime import datetime
 from uuid import UUID as uuid
-from sqlalchemy import Integer, Boolean, UUID, DateTime
+from sqlalchemy import Integer, Boolean, UUID, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from domain.helpers.get_utc_datetime import get_utc_now
 from infrastructure.databases.sqlalchemy import Base
@@ -19,6 +19,9 @@ class UserProfileModel(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     pid: Mapped[uuid] = mapped_column(UUID, unique=True, nullable=False)
     keycloak_user_id: Mapped[uuid] = mapped_column(UUID, nullable=False)
+    first_name: Mapped[str] = mapped_column(String, nullable=False, default="")
+    last_name: Mapped[str] = mapped_column(String, nullable=False, default="")
+    email: Mapped[str] = mapped_column(String, nullable=False, default="")
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=get_utc_now)
     created_by: Mapped[int | None] = mapped_column(Integer, nullable=True)

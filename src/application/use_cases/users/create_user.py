@@ -35,7 +35,13 @@ class CreateUserUseCase:
 
         try:
             with self.uow_factory() as uow:
-                created_user = uow.user_profiles.create(user_id, creator_id)
+                created_user = uow.user_profiles.create(
+                    user_id,
+                    user.first_names,
+                    user.last_names,
+                    user.email,
+                    creator_id,
+                )
                 created_pid = created_user.pid.hex
         except Exception:
             logger.exception("Failed to create local user profile")

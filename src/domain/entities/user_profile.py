@@ -9,6 +9,9 @@ class UserProfile:
     id: int | None = None
     pid: UUID = field(default_factory=uuid4)
     keycloak_user_id: UUID = field(default_factory=uuid4)
+    first_name: str = ""
+    last_name: str = ""
+    email: str = ""
     is_enabled: bool = True
     created_by: Optional[int] = None
     created_at: datetime = field(default_factory=get_utc_now)

@@ -142,8 +142,21 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         else:
             raise UserProfileNotFound(f"UserProfile with keycloak_id {kid} not found.")
 
-    def create(self, user_id: UUID, created_by: int | None) -> UserProfile:
-        user_profile = UserProfile(keycloak_user_id=user_id, created_by=created_by)
+    def create(
+        self,
+        user_id: UUID,
+        first_name: str,
+        last_name: str,
+        email: str,
+        created_by: int | None,
+    ) -> UserProfile:
+        user_profile = UserProfile(
+            keycloak_user_id=user_id,
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            created_by=created_by,
+        )
         model = self._entity_to_model(user_profile)
         self.session.add(model)
         return self._model_to_entity(model)
@@ -152,6 +165,9 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         model = self.session.query(UserProfileModel).get(user_profile.id)
         if model:
             model.keycloak_user_id = user_profile.keycloak_user_id
+            model.first_name = user_profile.first_name
+            model.last_name = user_profile.last_name
+            model.email = user_profile.email
             model.is_enabled = user_profile.is_enabled
             model.updated_at = user_profile.updated_at
             model.updated_by = user_profile.updated_by
@@ -296,6 +312,9 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             id=model.id,
             pid=model.pid,
             keycloak_user_id=model.keycloak_user_id,
+            first_name=model.first_name,
+            last_name=model.last_name,
+            email=model.email,
             is_enabled=model.is_enabled,
             created_at=model.created_at,
             created_by=model.created_by,
@@ -308,6 +327,9 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
             id=entity.id,
             pid=entity.pid,
             keycloak_user_id=entity.keycloak_user_id,
+            first_name=entity.first_name,
+            last_name=entity.last_name,
+            email=entity.email,
             is_enabled=entity.is_enabled,
             created_at=entity.created_at,
             created_by=entity.created_by,

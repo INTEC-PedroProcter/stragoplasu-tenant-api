@@ -1,3 +1,4 @@
 from .user_permissions import UserPermission
 from .institution_permissions import InstitutionPermission
 from .organization_permissions import OrganizationPermission
+from .organization_type import OrganizationType

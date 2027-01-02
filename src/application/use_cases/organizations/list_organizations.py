@@ -41,9 +41,11 @@ class ListOrganizationsUseCase:
                     pid=organization.pid,
                     name=organization.name,
                     type=organization.type_id,
+                    parent_organization_pid=None,  # Assuming parent organization is not included in the response
                     parent_organization=None,  # Assuming parent organization is not included in the response
                     is_enabled=organization.is_enabled,
-                    institution=institution.pid,
+                    institution=institution.name,
+                    institution_pid=institution.pid,
                 )
                 for organization in organizations[0]
             ]

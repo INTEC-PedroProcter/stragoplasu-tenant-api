@@ -36,8 +36,10 @@ class ViewOrganizationUseCase:
                     raise OrganizationNotFound("Parent organization not found.")
 
                 parent_organization_pid = parent_organization.pid
+                parent_organization_name = parent_organization.name
             else:
                 parent_organization_pid = None
+                parent_organization_name = None
 
             if organization.id is None:
                 raise OrganizationNotFound("Organization not found.")
@@ -48,7 +50,9 @@ class ViewOrganizationUseCase:
                 pid=organization.pid,
                 name=organization.name,
                 type=organization.type_id,
-                parent_organization=parent_organization_pid,
+                parent_organization_pid=parent_organization_pid,
+                parent_organization=parent_organization_name,
                 is_enabled=organization.is_enabled,
-                institution=institution.pid,
+                institution_pid=institution.pid,
+                institution=institution.name,
             )

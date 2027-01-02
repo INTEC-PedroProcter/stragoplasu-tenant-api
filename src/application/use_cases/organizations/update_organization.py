@@ -49,9 +49,11 @@ class UpdateOrganizationUseCase:
 
                 parent_organization_id = parent_organization.id
                 parent_organization_pid = parent_organization.pid
+                parent_organization_name = parent_organization.name
             else:
                 parent_organization_pid = None
                 parent_organization_id = None
+                parent_organization_name = None
 
             organization.name = command.name
             organization.type_id = command.type
@@ -63,7 +65,9 @@ class UpdateOrganizationUseCase:
                 pid=organization.pid,
                 name=organization.name,
                 type=organization.type_id,
-                parent_organization=parent_organization_pid,
-                institution=institution.pid,
+                parent_organization_pid=parent_organization_pid,
+                parent_organization=parent_organization_name,
+                institution_pid=institution.pid,
+                institution=institution.name,
                 is_enabled=organization.is_enabled,
             )

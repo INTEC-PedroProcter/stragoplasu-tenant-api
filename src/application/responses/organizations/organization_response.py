@@ -8,6 +8,8 @@ class OrganizationResponse:
     pid: UUID
     name: str
     type: int
-    parent_organization: Optional[UUID]
-    institution: UUID
+    parent_organization_pid: Optional[UUID]
+    parent_organization: Optional[str]
+    institution_pid: UUID
+    institution: str
     is_enabled: bool

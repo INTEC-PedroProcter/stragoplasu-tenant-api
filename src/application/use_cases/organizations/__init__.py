@@ -3,3 +3,4 @@ from .update_organization import UpdateOrganizationUseCase
 from .add_user_to_organization import AddUserToOrganizationUseCase
 from .remove_user_from_organization import RemoveUserFromOrganizationUseCase
 from .delete_organization import DeleteOrganizationUseCase
+from .list_organization_types import ListOrganizationTypesUseCase

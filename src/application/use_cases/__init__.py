@@ -24,4 +24,5 @@ from .organizations import (
     AddUserToOrganizationUseCase,
     RemoveUserFromOrganizationUseCase,
     DeleteOrganizationUseCase,
+    ListOrganizationTypesUseCase,
 )

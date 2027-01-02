@@ -98,6 +98,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
             created_by=created_by,
         )
         model = self._entity_to_model(entity)
+        model.code = entity.pid.hex
 
         self.session.add(model)
 

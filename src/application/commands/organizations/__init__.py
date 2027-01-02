@@ -1,2 +1,3 @@
 from .create_organization import CreateOrganizationCommand
 from .update_organization import UpdateOrganizationCommand
+from .user_to_organization import UserToOrganizationCommand

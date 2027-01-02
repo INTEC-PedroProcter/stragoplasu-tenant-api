@@ -5,4 +5,8 @@ from .users import (
     RemoveRoleCommand,
 )
 from .institutions import CreateInstitutionCommand, UpdateInstitutionCommand
-from .organizations import CreateOrganizationCommand, UpdateOrganizationCommand
+from .organizations import (
+    CreateOrganizationCommand,
+    UpdateOrganizationCommand,
+    UserToOrganizationCommand,
+)

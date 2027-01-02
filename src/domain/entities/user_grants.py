@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Tuple
 from domain.entities.user_profile import UserProfile
+from domain.exceptions import UserIsNotActiveError
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,9 @@ class UserGrant:
         organizations: Tuple[ScopedUserOrganization, ...],
         roles: Tuple[ScopedRole, ...],
     ):
+        if not user.is_enabled:
+            raise UserIsNotActiveError("User is not active.")
+        
         institutions = [org.institution for org in organizations if org.is_active]
         filtered_role_permissions: list[ScopedPermission] = []
 

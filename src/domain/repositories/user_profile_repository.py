@@ -22,6 +22,10 @@ class UserProfileRepository(ABC):
         pass
 
     @abstractmethod
+    def list_by_organization(self, organization_id: int) -> List[UserProfile]:
+        pass
+
+    @abstractmethod
     def get_by_id(self, id: int) -> UserProfile:
         pass
 

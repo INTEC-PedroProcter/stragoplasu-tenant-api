@@ -20,11 +20,10 @@ class DeleteOrganizationUseCase:
         with self.uow_factory() as uow:
             deleter_id = uow.user_profiles.get_id(deleted_by)
             organization = uow.organizations.get_by_pid(organization_pid)
-            institution = uow.institutions.get_by_id(organization.institution_id)
 
             grants = uow.user_profiles.get_user_grants(deleter_id)
             self.authorization_service.require_permission(
-                grants, OrganizationPermission.DELETE, institution.id
+                grants, OrganizationPermission.DELETE, organization.institution_id
             )
 
             if organization.id is None:

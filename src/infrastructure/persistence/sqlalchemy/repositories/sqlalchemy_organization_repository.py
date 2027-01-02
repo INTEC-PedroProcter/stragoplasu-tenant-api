@@ -1,6 +1,6 @@
 from typing import List
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from application.exceptions import (
     OrganizationNotFound,
@@ -26,6 +26,49 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
         stmt = select(OrganizationModel)
         models = self.session.scalars(stmt)
         return [self._model_to_entity(m) for m in models]
+
+    def list_paginated(self, offset: int, limit: int) -> tuple[List[Organization], int]:
+        total = self.session.scalar(select(func.count()).select_from(OrganizationModel))
+        stmt = (
+            select(OrganizationModel)
+            .order_by(OrganizationModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
+
+    def list_by_institution_paginated(
+        self, institution_id: int, offset: int, limit: int
+    ) -> tuple[List[Organization], int]:
+        total = self.session.scalar(
+            select(func.count()).select_from(OrganizationModel).where(
+                OrganizationModel.institution_id == institution_id
+            )
+        )
+        stmt = (
+            select(OrganizationModel)
+            .where(OrganizationModel.institution_id == institution_id)
+            .order_by(OrganizationModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
+
+    def list_types(self) -> List[OrganizationType]:
+        stmt = select(OrganizationTypeModel)
+        models = self.session.scalars(stmt)
+        return [
+            OrganizationType(model.id, model.name, model.description) for model in models
+        ]
+
+    def list_by_parent_organization_id(self, parent_organization_id: int) -> List[Organization]:
+        stmt = select(OrganizationModel).where(
+            OrganizationModel.parent_organization_id == parent_organization_id
+        )
+        models = self.session.scalars(stmt)
+        return [self._model_to_entity(model) for model in models]
 
     def get_by_id(self, id: int) -> Organization:
         model = self.session.get(OrganizationModel, id)
@@ -69,6 +112,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
             created_by=created_by,
         )
         model = self._entity_to_model(entity)
+        model.code = entity.pid.hex
 
         self.session.add(model)
 
@@ -84,6 +128,7 @@ class SQLAlchemyOrganizationRepository(OrganizationRepository):
             model.name = organization.name
             model.is_enabled = organization.is_enabled
             model.updated_by = organization.updated_by
+            self.session.flush()
             return self._model_to_entity(model)
         else:
             raise OrganizationNotFound(f"Organization ({id}) not found.")

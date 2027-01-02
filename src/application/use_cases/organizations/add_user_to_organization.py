@@ -1,0 +1,40 @@
+from collections.abc import Callable
+from uuid import UUID
+
+from application.commands import UserToOrganizationCommand
+from application.exceptions import InstitutionNotFound, OrganizationNotFound
+from application.interfaces import UnitOfWork
+from domain.enums import OrganizationPermission
+from domain.services import AuthorizationService
+
+
+class AddUserToOrganizationUseCase:
+    def __init__(
+        self,
+        uow_factory: Callable[[], UnitOfWork],
+        authorization_service: AuthorizationService,
+    ):
+        self.uow_factory = uow_factory
+        self.authorization_service = authorization_service
+
+    def execute(
+        self, command: UserToOrganizationCommand, updated_by: UUID
+    ) -> None:
+        with self.uow_factory() as uow:
+            updater_id = uow.user_profiles.get_id(updated_by)
+            organization = uow.organizations.get_by_pid(command.organization)
+
+            grants = uow.user_profiles.get_user_grants(updater_id)
+            self.authorization_service.require_permission(
+                grants, OrganizationPermission.ADD_USER, organization.institution_id
+            )
+
+            user = uow.user_profiles.get_by_pid(command.user)
+
+            if user.id is None:
+                raise InstitutionNotFound("User not found.")
+            
+            if organization.id is None:
+                raise OrganizationNotFound("Organization not found.")
+            
+            uow.organizations.add_user_to_organization(user.id, organization.id)

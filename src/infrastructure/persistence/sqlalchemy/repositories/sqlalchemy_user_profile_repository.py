@@ -78,6 +78,48 @@ class SQLAlchemyUserProfileRepository(UserProfileRepository):
         models = self.session.scalars(stmt).all()
         return [self._model_to_entity(model) for model in models], total or 0
 
+    def list_by_organization(self, organization_id: int) -> list[UserProfile]:
+        stmt = (
+            select(UserProfileModel)
+            .join(
+                UserOrganizationModel,
+                UserOrganizationModel.user_id == UserProfileModel.id,
+            )
+            .where(
+                UserOrganizationModel.organization_id == organization_id,
+                UserOrganizationModel.is_enabled.is_(True),
+            )
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models]
+
+    def list_by_organization_paginated(
+        self, organization_id: int, offset: int, limit: int
+    ) -> tuple[list[UserProfile], int]:
+        matching_users = (
+            select(UserProfileModel.id)
+            .join(
+                UserOrganizationModel,
+                UserOrganizationModel.user_id == UserProfileModel.id,
+            )
+            .where(
+                UserOrganizationModel.organization_id == organization_id,
+                UserOrganizationModel.is_enabled.is_(True),
+            )
+            .distinct()
+            .subquery()
+        )
+        total = self.session.scalar(select(func.count()).select_from(matching_users))
+        stmt = (
+            select(UserProfileModel)
+            .where(UserProfileModel.id.in_(select(matching_users.c.id)))
+            .order_by(UserProfileModel.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        models = self.session.scalars(stmt).all()
+        return [self._model_to_entity(model) for model in models], total or 0
+
     def get_by_id(self, id: int) -> UserProfile:
         model = self._get(id)
         return self._model_to_entity(model)

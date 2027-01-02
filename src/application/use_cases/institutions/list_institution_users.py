@@ -5,10 +5,7 @@ from application.exceptions import InstitutionNotFound
 from application.interfaces import UnitOfWork
 from application.responses.institutions import PaginatedInstitutionUsersResponse
 from application.responses.users import UserResponse
-from application.use_cases.institutions._helpers import (
-    DEFAULT_PAGE_LIMIT,
-    validate_page,
-)
+from application.use_cases._helpers import DEFAULT_PAGE_LIMIT, validate_page
 from domain.enums import InstitutionPermission
 from domain.services import AuthorizationService
 
@@ -34,11 +31,14 @@ class ListInstitutionUsersUseCase:
             actor_id = uow.user_profiles.get_id(listed_by)
             grants = uow.user_profiles.get_user_grants(actor_id)
             institution = uow.institutions.get_by_pid(institution_pid)
+
             if institution.id is None:
                 raise InstitutionNotFound()
+
             self.authorization_service.require_permission(
                 grants, InstitutionPermission.LIST, institution.id
             )
+
             users, total = uow.user_profiles.list_by_institution_paginated(
                 institution.id, offset, limit
             )

@@ -8,3 +8,12 @@ class OrganizationTypeNotFound(Exception):
 
 class UserOrganizationNotFound(Exception):
     pass
+
+class OrganizationHasAssociatedUsers(Exception):
+    pass
+
+class OrganizationsNotInSameInstitution(Exception):
+    pass
+
+class OrganizationCannotBeItsOwnParent(Exception):
+    pass

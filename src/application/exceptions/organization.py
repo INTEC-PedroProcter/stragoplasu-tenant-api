@@ -14,3 +14,6 @@ class OrganizationHasAssociatedUsers(Exception):
 
 class OrganizationsNotInSameInstitution(Exception):
     pass
+
+class OrganizationCannotBeItsOwnParent(Exception):
+    pass

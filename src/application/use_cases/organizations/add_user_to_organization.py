@@ -23,11 +23,10 @@ class AddUserToOrganizationUseCase:
         with self.uow_factory() as uow:
             updater_id = uow.user_profiles.get_id(updated_by)
             organization = uow.organizations.get_by_pid(command.organization)
-            institution = uow.institutions.get_by_id(organization.institution_id)
 
             grants = uow.user_profiles.get_user_grants(updater_id)
             self.authorization_service.require_permission(
-                grants, OrganizationPermission.ADD_USER, institution.id
+                grants, OrganizationPermission.ADD_USER, organization.institution_id
             )
 
             user = uow.user_profiles.get_by_pid(command.user)

@@ -34,11 +34,14 @@ class ListInstitutionUsersUseCase:
             actor_id = uow.user_profiles.get_id(listed_by)
             grants = uow.user_profiles.get_user_grants(actor_id)
             institution = uow.institutions.get_by_pid(institution_pid)
+
             if institution.id is None:
                 raise InstitutionNotFound()
+            
             self.authorization_service.require_permission(
                 grants, InstitutionPermission.LIST, institution.id
             )
+            
             users, total = uow.user_profiles.list_by_institution_paginated(
                 institution.id, offset, limit
             )
